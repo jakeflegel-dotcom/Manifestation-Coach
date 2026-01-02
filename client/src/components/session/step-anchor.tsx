@@ -317,8 +317,8 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
   // REPEATING PHASE - Tap to repeat phrase
   return (
     <SessionLayout
-      currentStep={4}
-      totalSteps={6}
+      currentStep={5}
+      totalSteps={7}
       title="Language Anchor"
       prompt="Tap to repeat your phrase. Feel the truth of it each time."
       onBack={onBack}

@@ -1,5 +1,6 @@
 import { useSession } from "@/lib/session-context";
 import { StepIntention } from "./step-intention";
+import { StepNeedReframe } from "./step-need-reframe";
 import { StepScene } from "./step-scene";
 import { StepFeeling } from "./step-feeling";
 import { StepAnchor } from "./step-anchor";
@@ -23,14 +24,16 @@ export function SessionFlow({ voiceEnabled, onComplete, onExit, isSubmitting }: 
     case 1:
       return <StepIntention onNext={goNext} onExit={onExit} />;
     case 2:
-      return <StepScene onBack={goBack} onNext={goNext} onExit={onExit} />;
+      return <StepNeedReframe onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 3:
-      return <StepFeeling onBack={goBack} onNext={goNext} onExit={onExit} />;
+      return <StepScene onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 4:
-      return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} voiceEnabled={voiceEnabled} />;
+      return <StepFeeling onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 5:
-      return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
+      return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} voiceEnabled={voiceEnabled} />;
     case 6:
+      return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
+    case 7:
       return <StepRelease onBack={goBack} onComplete={onComplete} onExit={onExit} isSubmitting={isSubmitting} />;
     default:
       return null;

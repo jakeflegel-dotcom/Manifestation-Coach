@@ -60,6 +60,45 @@ export type TimerDuration = typeof timerDurations[number];
 export const repeatCounts = [3, 5, 10] as const;
 export type RepeatCount = typeof repeatCounts[number];
 
+// Body sensations for need reframe
+export const bodySensations = [
+  "Chest tightness",
+  "Gut heaviness", 
+  "Jaw tension",
+  "Shallow breathing",
+  "Low energy",
+  "Restlessness",
+  "Shoulder tension",
+  "Throat tightness"
+] as const;
+export type BodySensation = typeof bodySensations[number];
+
+// Body releases for when resolved
+export const bodyReleases = [
+  "Breath deepens",
+  "Shoulders drop",
+  "Chest softens",
+  "Mind quiets",
+  "Jaw relaxes",
+  "Energy rises",
+  "Stomach settles",
+  "Body stills"
+] as const;
+export type BodyRelease = typeof bodyReleases[number];
+
+// Identity shifts
+export const identityShifts = [
+  "Calm provider",
+  "Grounded leader",
+  "Healthy, capable body",
+  "Confident decision-maker",
+  "Stable creator",
+  "Peaceful presence",
+  "Secure foundation",
+  "Trusted authority"
+] as const;
+export type IdentityShift = typeof identityShifts[number];
+
 // Modes
 export const modes = ["Morning", "Bedtime"] as const;
 export type Mode = typeof modes[number];
@@ -141,6 +180,13 @@ export interface SessionData {
   timerDuration: TimerDuration;
   bodyCuesNote: string;
   confidenceScore: number;
+  // Need reframe data
+  problemDisappears: string;
+  consequenceIfNot: string;
+  bodySensation: BodySensation | "";
+  bodyRelease: BodyRelease | "";
+  identityShift: IdentityShift | "";
+  needStatement: string;
 }
 
 export const defaultSessionData: SessionData = {
@@ -157,6 +203,13 @@ export const defaultSessionData: SessionData = {
   timerDuration: 120,
   bodyCuesNote: "",
   confidenceScore: 7,
+  // Need reframe defaults
+  problemDisappears: "",
+  consequenceIfNot: "",
+  bodySensation: "",
+  bodyRelease: "",
+  identityShift: "",
+  needStatement: "",
 };
 
 // Streak data type

@@ -25,8 +25,8 @@ export function StepFeeling({ onBack, onNext, onExit }: StepFeelingProps) {
 
   return (
     <SessionLayout
-      currentStep={3}
-      totalSteps={6}
+      currentStep={4}
+      totalSteps={7}
       title="Feeling"
       prompt="How would you feel if this were true right now? Select 1-3 emotions."
       onBack={onBack}
