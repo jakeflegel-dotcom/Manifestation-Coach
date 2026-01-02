@@ -139,29 +139,19 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
       <SessionLayout
         currentStep={2}
         totalSteps={7}
-        title="What Problem Disappears?"
-        prompt={`If "${sessionData.title}" were already true...`}
+        title="The Switch"
+        prompt={`If "${sessionData.title}" were already true, what problems would stop happening?`}
         onBack={() => setPhase("intro")}
         onNext={onNext}
         onExit={onExit}
         nextDisabled={true}
       >
         <div className="space-y-5">
-          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
-            <div className="flex items-center gap-2 mb-2">
-              <Brain className="w-4 h-4 text-primary" />
-              <p className="text-sm font-medium">The Switch</p>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              You're shifting from <span className="font-semibold text-foreground">wanting</span> "{sessionData.title}" to <span className="font-semibold text-foreground">needing</span> it. Select which struggles would end.
-            </p>
-          </div>
-
-          <p className="text-base font-medium">
-            What problems would stop existing?
+          <p className="text-sm text-muted-foreground text-center">
+            You're shifting from <span className="font-semibold text-foreground">wanting</span> to <span className="font-semibold text-foreground">needing</span> it. Select which struggles would end.
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[240px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
             {problemDisappearsOptions.map((option) => {
               const isSelected = sessionData.problemDisappears.includes(option);
               return (
