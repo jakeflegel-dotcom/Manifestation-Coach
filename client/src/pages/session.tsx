@@ -113,7 +113,7 @@ export default function Session() {
         confidenceScore: sessionData.confidenceScore,
         bodyCuesNote: sessionData.bodyCuesNote || null,
         emotionsUsed: sessionData.feelingTags,
-        manifestationTitle: sessionData.title,
+        manifestationTitle: sessionData.manifestationStatement || sessionData.title,
         manifestationCategory: sessionData.category,
         sessionSnapshot: JSON.stringify(sessionData),
       });

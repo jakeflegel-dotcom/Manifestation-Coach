@@ -3,6 +3,7 @@ import { StepIntention } from "./step-intention";
 import { StepNeedReframe } from "./step-need-reframe";
 import { StepScene } from "./step-scene";
 import { StepFeeling } from "./step-feeling";
+import { StepStatement } from "./step-statement";
 import { StepAnchor } from "./step-anchor";
 import { StepTimer } from "./step-timer";
 import { StepRelease } from "./step-release";
@@ -46,10 +47,12 @@ export function SessionFlow({ onComplete, onExit, isSubmitting }: SessionFlowPro
     case 4:
       return <StepFeeling onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 5:
-      return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} />;
+      return <StepStatement onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 6:
-      return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
+      return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 7:
+      return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
+    case 8:
       return <StepRelease onBack={goBack} onComplete={onComplete} onExit={onExit} isSubmitting={isSubmitting} />;
     default:
       return null;

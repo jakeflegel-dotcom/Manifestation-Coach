@@ -79,8 +79,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   if (phase === "setup") {
     return (
       <SessionLayout
-        currentStep={5}
-        totalSteps={7}
+        currentStep={6}
+        totalSteps={8}
         title="Language Anchor"
         prompt="Lock your manifestation into your nervous system through repetition."
         onBack={onBack}
@@ -182,8 +182,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   if (phase === "phrase") {
     return (
       <SessionLayout
-        currentStep={5}
-        totalSteps={7}
+        currentStep={6}
+        totalSteps={8}
         title={`Round ${currentRound} of ${sessionData.repeatCount}`}
         prompt="Read your anchor phrase. Let it sink in deeply."
         onBack={() => currentRound === 1 ? setPhase("setup") : null}
@@ -232,8 +232,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
 
     return (
       <SessionLayout
-        currentStep={5}
-        totalSteps={7}
+        currentStep={6}
+        totalSteps={8}
         title={`Round ${currentRound} - Visualizing`}
         prompt="Eyes closed. See your manifestation as already real."
         onBack={() => setPhase("phrase")}
@@ -297,8 +297,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   if (phase === "affirm") {
     return (
       <SessionLayout
-        currentStep={5}
-        totalSteps={7}
+        currentStep={6}
+        totalSteps={8}
         title="I Am This Now"
         prompt="Open your eyes. Say this out loud with conviction."
         onBack={() => setPhase("visualize")}
@@ -363,8 +363,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   // COMPLETE PHASE
   return (
     <SessionLayout
-      currentStep={5}
-      totalSteps={7}
+      currentStep={6}
+      totalSteps={8}
       title="Anchoring Complete"
       prompt="Your manifestation is now locked into your nervous system."
       onBack={() => setPhase("affirm")}

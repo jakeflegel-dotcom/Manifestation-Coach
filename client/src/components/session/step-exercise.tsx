@@ -103,7 +103,7 @@ export function StepExercise({ onBack, onNext, onExit }: StepExerciseProps) {
                 data-testid={phase === "statement" ? "text-manifestation" : "text-anchor"}
               >
                 {phase === "statement" ? (
-                  <>"{sessionData.title}"</>
+                  <>"{sessionData.manifestationStatement || sessionData.title}"</>
                 ) : (
                   <>"{sessionData.anchorPhrase}"</>
                 )}

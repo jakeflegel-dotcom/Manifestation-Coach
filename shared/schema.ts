@@ -258,6 +258,7 @@ export type Settings = typeof settings.$inferSelect;
 export interface SessionData {
   manifestationId?: string;
   title: string;
+  manifestationStatement: string;
   category: Category;
   needWant: "need" | "want";
   timeHorizon: TimeHorizon;
@@ -286,6 +287,7 @@ export interface SessionData {
 
 export const defaultSessionData: SessionData = {
   title: "",
+  manifestationStatement: "",
   category: "Abundance",
   needWant: "want",
   timeHorizon: "Weeks",

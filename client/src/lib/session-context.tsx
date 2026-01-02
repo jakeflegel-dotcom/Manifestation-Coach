@@ -61,6 +61,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       ...defaultSessionData,
       ...snapshot,
       manifestationId: undefined,
+      manifestationStatement: snapshot.manifestationStatement || "",
     });
     setSessionMode("review");
     setIsInSession(true);

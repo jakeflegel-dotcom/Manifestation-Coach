@@ -17,7 +17,7 @@ export function StepScene({ onBack, onNext, onExit }: StepSceneProps) {
   return (
     <SessionLayout
       currentStep={3}
-      totalSteps={7}
+      totalSteps={8}
       title="Visualize"
       prompt="Close your eyes. See yourself already living this reality. Describe what you see in vivid detail."
       onBack={onBack}

@@ -243,7 +243,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
     return (
       <SessionLayout
         currentStep={1}
-        totalSteps={7}
+        totalSteps={8}
         title="Intention"
         prompt="What area of your life do you want to transform?"
         onNext={onNext}
@@ -296,7 +296,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
     return (
       <SessionLayout
         currentStep={1}
-        totalSteps={7}
+        totalSteps={8}
         title="Intention"
         prompt="Describe what you want to manifest"
         onNext={onNext}
@@ -402,7 +402,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
   return (
     <SessionLayout
       currentStep={1}
-      totalSteps={7}
+      totalSteps={8}
       title="Intention"
       prompt={`Choose a ${selectedCategory} manifestation`}
       onNext={onNext}

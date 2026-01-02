@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
@@ -24,8 +23,8 @@ export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepRe
 
   return (
     <SessionLayout
-      currentStep={sessionMode === 'review' ? 4 : 7}
-      totalSteps={sessionMode === 'review' ? 4 : 7}
+      currentStep={sessionMode === 'review' ? 4 : 8}
+      totalSteps={sessionMode === 'review' ? 4 : 8}
       title="Let It Be"
       prompt="Mark it as done and release it. Trust that it's on its way."
       onBack={onBack}
@@ -40,7 +39,7 @@ export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepRe
             <CheckCircle2 className="w-10 h-10 text-primary" />
           </div>
           <p className="text-lg font-medium text-center">
-            "{sessionData.title}"
+            "{sessionData.manifestationStatement || sessionData.title}"
           </p>
           <p className="text-sm text-muted-foreground text-center mt-1">
             is already manifesting
@@ -60,30 +59,6 @@ export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepRe
               className="min-h-24 rounded-xl text-base resize-none"
               data-testid="input-body-cues"
             />
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium">
-                Confidence level
-              </Label>
-              <span className="text-2xl font-bold text-primary" data-testid="text-confidence">
-                {sessionData.confidenceScore}
-              </span>
-            </div>
-            <Slider
-              value={[sessionData.confidenceScore]}
-              onValueChange={(value) => updateSession({ confidenceScore: value[0] })}
-              min={1}
-              max={10}
-              step={1}
-              className="py-2"
-              data-testid="slider-confidence"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Uncertain</span>
-              <span>Very confident</span>
-            </div>
           </div>
         </div>
 

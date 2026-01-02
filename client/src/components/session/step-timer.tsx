@@ -48,6 +48,15 @@ export function StepTimer({ onBack, onNext, onExit }: StepTimerProps) {
 
   const pauseTimer = () => {
     setIsRunning(false);
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  const handleNext = () => {
+    pauseTimer();
+    onNext();
   };
 
   useEffect(() => {
@@ -81,15 +90,15 @@ export function StepTimer({ onBack, onNext, onExit }: StepTimerProps) {
 
   return (
     <SessionLayout
-      currentStep={6}
-      totalSteps={7}
+      currentStep={7}
+      totalSteps={8}
       title="Charge & Hold"
       prompt="Hold the feeling of it being done. Let the emotion fill your body."
       onBack={onBack}
-      onNext={onNext}
+      onNext={handleNext}
       onExit={onExit}
-      nextDisabled={!isComplete}
-      nextLabel={isComplete ? "Continue" : "Complete the timer first"}
+      nextDisabled={false}
+      nextLabel={isComplete ? "Continue" : "Skip Timer"}
     >
       <div className="space-y-8">
         <div className="flex items-center justify-center py-4">
