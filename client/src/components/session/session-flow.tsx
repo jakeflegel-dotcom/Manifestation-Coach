@@ -8,13 +8,12 @@ import { StepTimer } from "./step-timer";
 import { StepRelease } from "./step-release";
 
 interface SessionFlowProps {
-  voiceEnabled: boolean;
   onComplete: () => void;
   onExit: () => void;
   isSubmitting: boolean;
 }
 
-export function SessionFlow({ voiceEnabled, onComplete, onExit, isSubmitting }: SessionFlowProps) {
+export function SessionFlow({ onComplete, onExit, isSubmitting }: SessionFlowProps) {
   const { currentStep, setCurrentStep } = useSession();
 
   const goNext = () => setCurrentStep(currentStep + 1);
@@ -30,7 +29,7 @@ export function SessionFlow({ voiceEnabled, onComplete, onExit, isSubmitting }: 
     case 4:
       return <StepFeeling onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 5:
-      return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} voiceEnabled={voiceEnabled} />;
+      return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 6:
       return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
     case 7:

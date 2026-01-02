@@ -133,7 +133,6 @@ export default function Session() {
   return (
     <>
       <SessionFlow
-        voiceEnabled={settings?.voiceEnabled ?? true}
         onComplete={handleComplete}
         onExit={handleExit}
         isSubmitting={isSubmitting}

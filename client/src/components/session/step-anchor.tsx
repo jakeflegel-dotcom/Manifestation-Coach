@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
 import { repeatCounts, type RepeatCount } from "@shared/schema";
-import { playStartChime, playEndChime, speakSequence } from "@/lib/audio";
-import { Volume2, VolumeX, Eye, Sparkles, ChevronUp, ArrowRight, Mic } from "lucide-react";
+import { playStartChime, playEndChime } from "@/lib/audio";
+import { Eye, Sparkles, ChevronUp, ArrowRight } from "lucide-react";
 
 const visualizationDurations = [15, 30, 60, 90] as const;
 
@@ -14,21 +14,18 @@ interface StepAnchorProps {
   onBack: () => void;
   onNext: () => void;
   onExit: () => void;
-  voiceEnabled: boolean;
 }
 
 type Phase = "setup" | "phrase" | "visualize" | "affirm" | "complete";
 
-export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorProps) {
+export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   const { sessionData, updateSession } = useSession();
   const [phase, setPhase] = useState<Phase>("setup");
   const [visualizeDuration, setVisualizeDuration] = useState(30);
   const [timeRemaining, setTimeRemaining] = useState(30);
   const [currentRound, setCurrentRound] = useState(1);
-  const [localVoice, setLocalVoice] = useState(voiceEnabled);
   const [hasSaidPhrase, setHasSaidPhrase] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const hasSpokenRef = useRef(false);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -40,7 +37,6 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
     setTimeRemaining(visualizeDuration);
     setPhase("visualize");
     playStartChime();
-    hasSpokenRef.current = false;
   }, [visualizeDuration]);
 
   useEffect(() => {
@@ -65,16 +61,6 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
     };
   }, [phase, timeRemaining]);
 
-  useEffect(() => {
-    if (phase === "affirm" && localVoice && !hasSpokenRef.current) {
-      hasSpokenRef.current = true;
-      setTimeout(() => {
-        // Speak anchor phrase first, then "I am this now"
-        speakSequence([sessionData.anchorPhrase, "I am this now."], 1000);
-      }, 500);
-    }
-  }, [phase, localVoice, sessionData.anchorPhrase]);
-
   const handleConfirmSaid = () => {
     setHasSaidPhrase(true);
     
@@ -82,17 +68,11 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
       setTimeout(() => {
         setCurrentRound(currentRound + 1);
         setPhase("phrase");
-        hasSpokenRef.current = false;
       }, 300);
     } else {
       setPhase("complete");
       playEndChime();
     }
-  };
-
-  const speakAffirmation = () => {
-    // Speak anchor phrase first, then "I am this now"
-    speakSequence([sessionData.anchorPhrase, "I am this now."], 1000);
   };
 
   // SETUP PHASE - Choose visualization time and rounds
@@ -183,21 +163,6 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
               className="h-12 rounded-xl text-base text-center font-medium"
               data-testid="input-custom-phrase"
             />
-          </div>
-
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-xl">
-            <div className="flex items-center gap-2">
-              {localVoice ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              <span className="text-sm">Voice guidance</span>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocalVoice(!localVoice)}
-              data-testid="button-toggle-voice"
-            >
-              {localVoice ? "On" : "Off"}
-            </Button>
           </div>
 
           <Button
@@ -354,23 +319,8 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-4">
-            <div className="flex items-center gap-2 text-accent-foreground">
-              <Mic className="w-5 h-5" />
-              <span className="text-sm font-medium">Say it out loud</span>
-            </div>
-            {localVoice && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={speakAffirmation}
-                className="gap-2"
-                data-testid="button-hear-again"
-              >
-                <Volume2 className="w-4 h-4" />
-                Hear Again
-              </Button>
-            )}
+          <div className="flex items-center justify-center gap-2 text-accent-foreground">
+            <span className="text-sm font-medium">Say it out loud</span>
           </div>
 
           <div className="p-4 border border-border rounded-xl bg-muted/30 text-center">
