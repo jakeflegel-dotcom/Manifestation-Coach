@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
 import { 
+  problemDisappearsOptions,
+  consequenceOptions,
   bodySensations, 
   bodyReleases, 
-  identityShifts,
-  type BodySensation,
-  type BodyRelease,
-  type IdentityShift
+  identityShifts
 } from "@shared/schema";
-import { ArrowRight, Heart, Brain, User, Sparkles, AlertCircle } from "lucide-react";
+import { ArrowRight, Heart, Brain, User, Sparkles, AlertCircle, Check, Plus } from "lucide-react";
 
 interface StepNeedReframeProps {
   onBack: () => void;
@@ -25,13 +25,37 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
   const { sessionData, updateSession } = useSession();
   const [phase, setPhase] = useState<Phase>("intro");
 
-  const generateNeedStatement = () => {
-    const identity = sessionData.identityShift || "my true self";
-    const coreNeed = sessionData.problemDisappears || sessionData.title;
-    return `I need ${coreNeed.toLowerCase()} in order to function as ${identity.toLowerCase()}.`;
+  const toggleArrayItem = (
+    field: "problemDisappears" | "consequenceIfNot" | "bodySensations" | "bodyReleases" | "identityShifts",
+    item: string
+  ) => {
+    const current = sessionData[field] as string[];
+    if (current.includes(item)) {
+      updateSession({ [field]: current.filter((i) => i !== item) });
+    } else {
+      updateSession({ [field]: [...current, item] });
+    }
   };
 
-  // INTRO PHASE - Explain the difference
+  const getAllSelections = (field: string[], custom: string) => {
+    const items = [...field];
+    if (custom.trim()) {
+      items.push(custom.trim());
+    }
+    return items;
+  };
+
+  const generateNeedStatement = () => {
+    const identities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
+    const problems = getAllSelections(sessionData.problemDisappears, sessionData.problemDisappearsCustom);
+    
+    const identity = identities.length > 0 ? identities[0].toLowerCase() : "my true self";
+    const coreNeed = problems.length > 0 ? problems[0].toLowerCase() : sessionData.title.toLowerCase();
+    
+    return `I need ${coreNeed} in order to function as ${identity}.`;
+  };
+
+  // INTRO PHASE
   if (phase === "intro") {
     return (
       <SessionLayout
@@ -56,45 +80,22 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
           </div>
 
           <div className="grid gap-3">
-            <div className="p-4 bg-muted/50 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-                  <span className="text-xs">1</span>
+            {[
+              { num: 1, title: "What problem disappears?", desc: "Shift from fantasy to necessity" },
+              { num: 2, title: "What gets harder without it?", desc: "Honest awareness, not fear" },
+              { num: 3, title: "Where is it in your body?", desc: "Connect to your nervous system" },
+              { num: 4, title: "Who do you become?", desc: "Lock it into your identity" }
+            ].map((step) => (
+              <div key={step.num} className="p-4 bg-muted/50 rounded-xl">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
+                    <span className="text-xs">{step.num}</span>
+                  </div>
+                  <p className="text-sm font-medium">{step.title}</p>
                 </div>
-                <p className="text-sm font-medium">What problem disappears?</p>
+                <p className="text-xs text-muted-foreground ml-8">{step.desc}</p>
               </div>
-              <p className="text-xs text-muted-foreground ml-8">Shift from fantasy to necessity</p>
-            </div>
-
-            <div className="p-4 bg-muted/50 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-                  <span className="text-xs">2</span>
-                </div>
-                <p className="text-sm font-medium">What gets harder without it?</p>
-              </div>
-              <p className="text-xs text-muted-foreground ml-8">Honest awareness, not fear</p>
-            </div>
-
-            <div className="p-4 bg-muted/50 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-                  <span className="text-xs">3</span>
-                </div>
-                <p className="text-sm font-medium">Where is it in your body?</p>
-              </div>
-              <p className="text-xs text-muted-foreground ml-8">Connect to your nervous system</p>
-            </div>
-
-            <div className="p-4 bg-muted/50 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
-                  <span className="text-xs">4</span>
-                </div>
-                <p className="text-sm font-medium">Who do you become?</p>
-              </div>
-              <p className="text-xs text-muted-foreground ml-8">Lock it into your identity</p>
-            </div>
+            ))}
           </div>
 
           <Button
@@ -110,8 +111,10 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // PROBLEM PHASE - What problem disappears?
+  // PROBLEM PHASE
   if (phase === "problem") {
+    const hasSelection = sessionData.problemDisappears.length > 0 || sessionData.problemDisappearsCustom.trim();
+    
     return (
       <SessionLayout
         currentStep={2}
@@ -123,51 +126,60 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onExit={onExit}
         nextDisabled={true}
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               <Brain className="w-4 h-4 text-primary" />
               <p className="text-sm font-medium">Cognitive Shift</p>
             </div>
             <p className="text-xs text-muted-foreground">
-              We're moving from fantasy to necessity. What relief does this bring?
+              Select all that apply. What relief does this bring?
             </p>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-base font-medium">
-              What problem in your life would stop existing?
-            </p>
-            <Textarea
-              value={sessionData.problemDisappears}
-              onChange={(e) => updateSession({ problemDisappears: e.target.value })}
-              placeholder="e.g., constant stress about bills, feeling stuck in my body, uncertainty about the future..."
-              className="min-h-[120px] rounded-xl text-base"
-              data-testid="input-problem-disappears"
+          <p className="text-base font-medium">
+            What problems would stop existing?
+          </p>
+
+          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
+            {problemDisappearsOptions.map((option) => {
+              const isSelected = sessionData.problemDisappears.includes(option);
+              return (
+                <button
+                  key={option}
+                  onClick={() => toggleArrayItem("problemDisappears", option)}
+                  className={`p-3 rounded-xl text-sm text-left transition-all flex items-center gap-2 ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover-elevate"
+                  }`}
+                  data-testid={`button-problem-${option.replace(/\s+/g, '-').toLowerCase()}`}
+                >
+                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                  <span>{option}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Plus className="w-3 h-3" />
+              Add your own
+            </Label>
+            <Input
+              value={sessionData.problemDisappearsCustom}
+              onChange={(e) => updateSession({ problemDisappearsCustom: e.target.value })}
+              placeholder="Type something specific to you..."
+              className="h-11 rounded-xl"
+              data-testid="input-problem-custom"
             />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {["Relief from stress", "More freedom", "Safety and security", "Confidence in myself", "Trust in my path", "Energy and vitality"].map((suggestion) => (
-              <button
-                key={suggestion}
-                onClick={() => updateSession({ problemDisappears: suggestion })}
-                className={`p-3 rounded-xl text-sm text-left transition-all ${
-                  sessionData.problemDisappears === suggestion
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover-elevate"
-                }`}
-                data-testid={`button-suggestion-${suggestion.replace(/\s+/g, '-').toLowerCase()}`}
-              >
-                {suggestion}
-              </button>
-            ))}
           </div>
 
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
             onClick={() => setPhase("consequence")}
-            disabled={!sessionData.problemDisappears}
+            disabled={!hasSelection}
             data-testid="button-next-consequence"
           >
             Continue
@@ -178,8 +190,10 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // CONSEQUENCE PHASE - What gets harder?
+  // CONSEQUENCE PHASE
   if (phase === "consequence") {
+    const hasSelection = sessionData.consequenceIfNot.length > 0 || sessionData.consequenceIfNotCustom.trim();
+    
     return (
       <SessionLayout
         currentStep={2}
@@ -191,45 +205,54 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onExit={onExit}
         nextDisabled={true}
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="p-4 bg-muted/50 rounded-xl border border-border">
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-4 h-4 text-muted-foreground" />
               <p className="text-sm font-medium">Reality Check</p>
             </div>
             <p className="text-xs text-muted-foreground">
-              No catastrophizing. No drama. Just honest trajectory.
+              No catastrophizing. Select all honest truths.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-base font-medium">
-              If this doesn't change in the next 6-12 months, what becomes harder?
-            </p>
-            <Textarea
-              value={sessionData.consequenceIfNot}
-              onChange={(e) => updateSession({ consequenceIfNot: e.target.value })}
-              placeholder="e.g., more stress accumulates, less freedom to choose, health keeps declining..."
-              className="min-h-[100px] rounded-xl text-base"
-              data-testid="input-consequence"
+          <p className="text-base font-medium">
+            If this doesn't change in 6-12 months, what becomes harder?
+          </p>
+
+          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
+            {consequenceOptions.map((option) => {
+              const isSelected = sessionData.consequenceIfNot.includes(option);
+              return (
+                <button
+                  key={option}
+                  onClick={() => toggleArrayItem("consequenceIfNot", option)}
+                  className={`p-3 rounded-xl text-sm text-left transition-all flex items-center gap-2 ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover-elevate"
+                  }`}
+                  data-testid={`button-consequence-${option.replace(/\s+/g, '-').toLowerCase()}`}
+                >
+                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                  <span>{option}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Plus className="w-3 h-3" />
+              Add your own
+            </Label>
+            <Input
+              value={sessionData.consequenceIfNotCustom}
+              onChange={(e) => updateSession({ consequenceIfNotCustom: e.target.value })}
+              placeholder="Type something specific to you..."
+              className="h-11 rounded-xl"
+              data-testid="input-consequence-custom"
             />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {["More stress", "Less freedom", "Opportunities pass", "Health declines", "Relationships strain", "Dreams fade"].map((consequence) => (
-              <button
-                key={consequence}
-                onClick={() => updateSession({ consequenceIfNot: consequence })}
-                className={`p-3 rounded-xl text-sm text-left transition-all ${
-                  sessionData.consequenceIfNot === consequence
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover-elevate"
-                }`}
-                data-testid={`button-consequence-${consequence.replace(/\s+/g, '-').toLowerCase()}`}
-              >
-                {consequence}
-              </button>
-            ))}
           </div>
 
           <p className="text-center text-sm text-muted-foreground italic">
@@ -239,7 +262,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
             onClick={() => setPhase("body")}
-            disabled={!sessionData.consequenceIfNot}
+            disabled={!hasSelection}
             data-testid="button-next-body"
           >
             Continue
@@ -250,8 +273,11 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // BODY PHASE - Where do you feel it?
+  // BODY PHASE
   if (phase === "body") {
+    const hasSensations = sessionData.bodySensations.length > 0 || sessionData.bodySensationsCustom.trim();
+    const hasReleases = sessionData.bodyReleases.length > 0 || sessionData.bodyReleasesCustom.trim();
+    
     return (
       <SessionLayout
         currentStep={2}
@@ -263,65 +289,87 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onExit={onExit}
         nextDisabled={true}
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
             <div className="flex items-center gap-2 mb-2">
               <Heart className="w-4 h-4 text-accent-foreground" />
               <p className="text-sm font-medium">Critical Step</p>
             </div>
             <p className="text-xs text-muted-foreground">
-              Moving the desire out of imagination and into the nervous system.
+              Moving the desire into the nervous system. Select all that apply.
             </p>
           </div>
 
           <div className="space-y-3">
-            <p className="text-base font-medium">
-              Where do you feel this lack in your body right now?
+            <p className="text-sm font-medium">
+              Where do you feel this lack in your body?
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              {bodySensations.map((sensation) => (
-                <button
-                  key={sensation}
-                  onClick={() => updateSession({ bodySensation: sensation as BodySensation })}
-                  className={`p-3 rounded-xl text-sm text-left transition-all ${
-                    sessionData.bodySensation === sensation
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover-elevate"
-                  }`}
-                  data-testid={`button-sensation-${sensation.replace(/\s+/g, '-').toLowerCase()}`}
-                >
-                  {sensation}
-                </button>
-              ))}
+            <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
+              {bodySensations.map((sensation) => {
+                const isSelected = sessionData.bodySensations.includes(sensation);
+                return (
+                  <button
+                    key={sensation}
+                    onClick={() => toggleArrayItem("bodySensations", sensation)}
+                    className={`p-2.5 rounded-xl text-xs text-left transition-all flex items-center gap-2 ${
+                      isSelected
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground hover-elevate"
+                    }`}
+                    data-testid={`button-sensation-${sensation.replace(/\s+/g, '-').toLowerCase()}`}
+                  >
+                    {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                    <span>{sensation}</span>
+                  </button>
+                );
+              })}
             </div>
+            <Input
+              value={sessionData.bodySensationsCustom}
+              onChange={(e) => updateSession({ bodySensationsCustom: e.target.value })}
+              placeholder="Add your own..."
+              className="h-10 rounded-xl text-sm"
+              data-testid="input-sensation-custom"
+            />
           </div>
 
           <div className="space-y-3">
-            <p className="text-base font-medium">
-              When this is resolved, what changes in your body first?
+            <p className="text-sm font-medium">
+              When this is resolved, what changes in your body?
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              {bodyReleases.map((release) => (
-                <button
-                  key={release}
-                  onClick={() => updateSession({ bodyRelease: release as BodyRelease })}
-                  className={`p-3 rounded-xl text-sm text-left transition-all ${
-                    sessionData.bodyRelease === release
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover-elevate"
-                  }`}
-                  data-testid={`button-release-${release.replace(/\s+/g, '-').toLowerCase()}`}
-                >
-                  {release}
-                </button>
-              ))}
+            <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
+              {bodyReleases.map((release) => {
+                const isSelected = sessionData.bodyReleases.includes(release);
+                return (
+                  <button
+                    key={release}
+                    onClick={() => toggleArrayItem("bodyReleases", release)}
+                    className={`p-2.5 rounded-xl text-xs text-left transition-all flex items-center gap-2 ${
+                      isSelected
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground hover-elevate"
+                    }`}
+                    data-testid={`button-release-${release.replace(/\s+/g, '-').toLowerCase()}`}
+                  >
+                    {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                    <span>{release}</span>
+                  </button>
+                );
+              })}
             </div>
+            <Input
+              value={sessionData.bodyReleasesCustom}
+              onChange={(e) => updateSession({ bodyReleasesCustom: e.target.value })}
+              placeholder="Add your own..."
+              className="h-10 rounded-xl text-sm"
+              data-testid="input-release-custom"
+            />
           </div>
 
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
             onClick={() => setPhase("identity")}
-            disabled={!sessionData.bodySensation || !sessionData.bodyRelease}
+            disabled={!hasSensations || !hasReleases}
             data-testid="button-next-identity"
           >
             Continue
@@ -332,8 +380,10 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // IDENTITY PHASE - Who do you become?
+  // IDENTITY PHASE
   if (phase === "identity") {
+    const hasSelection = sessionData.identityShifts.length > 0 || sessionData.identityShiftsCustom.trim();
+    
     return (
       <SessionLayout
         currentStep={2}
@@ -345,37 +395,54 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onExit={onExit}
         nextDisabled={true}
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               <User className="w-4 h-4 text-primary" />
               <p className="text-sm font-medium">Identity Shift</p>
             </div>
             <p className="text-xs text-muted-foreground">
-              This becomes who you ARE, not just what you want.
+              This becomes who you ARE. Select all that resonate.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-base font-medium">
-              Who do you become when this is handled?
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {identityShifts.map((identity) => (
+          <p className="text-base font-medium">
+            Who do you become when this is handled?
+          </p>
+
+          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
+            {identityShifts.map((identity) => {
+              const isSelected = sessionData.identityShifts.includes(identity);
+              return (
                 <button
                   key={identity}
-                  onClick={() => updateSession({ identityShift: identity as IdentityShift })}
-                  className={`p-4 rounded-xl text-sm text-left transition-all ${
-                    sessionData.identityShift === identity
+                  onClick={() => toggleArrayItem("identityShifts", identity)}
+                  className={`p-3.5 rounded-xl text-sm text-left transition-all flex items-center gap-2 ${
+                    isSelected
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover-elevate"
                   }`}
                   data-testid={`button-identity-${identity.replace(/\s+/g, '-').toLowerCase()}`}
                 >
-                  {identity}
+                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                  <span>{identity}</span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Plus className="w-3 h-3" />
+              Add your own identity
+            </Label>
+            <Input
+              value={sessionData.identityShiftsCustom}
+              onChange={(e) => updateSession({ identityShiftsCustom: e.target.value })}
+              placeholder="e.g., Fearless adventurer, Loving parent..."
+              className="h-11 rounded-xl"
+              data-testid="input-identity-custom"
+            />
           </div>
 
           <div className="p-4 border border-border rounded-xl bg-card/50 text-center">
@@ -395,7 +462,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               });
               setPhase("statement");
             }}
-            disabled={!sessionData.identityShift}
+            disabled={!hasSelection}
             data-testid="button-next-statement"
           >
             Generate Need Statement
@@ -406,7 +473,12 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // STATEMENT PHASE - Final need statement
+  // STATEMENT PHASE
+  const allProblems = getAllSelections(sessionData.problemDisappears, sessionData.problemDisappearsCustom);
+  const allSensations = getAllSelections(sessionData.bodySensations, sessionData.bodySensationsCustom);
+  const allReleases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
+  const allIdentities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
+
   return (
     <SessionLayout
       currentStep={2}
@@ -419,7 +491,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
       nextDisabled={false}
       nextLabel="Continue to Scene"
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div className="p-6 bg-card border border-border rounded-2xl">
           <p className="font-serif text-xl text-center leading-relaxed" data-testid="text-need-statement">
             "{sessionData.needStatement}"
@@ -427,14 +499,27 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         </div>
 
         <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-2 mb-3">
             <Sparkles className="w-4 h-4 text-primary" />
             <p className="text-sm font-medium">Transformed from Want to Need</p>
           </div>
-          <div className="text-xs text-muted-foreground space-y-1">
-            <p><span className="font-medium">Body sensation:</span> {sessionData.bodySensation}</p>
-            <p><span className="font-medium">Body release:</span> {sessionData.bodyRelease}</p>
-            <p><span className="font-medium">Identity:</span> {sessionData.identityShift}</p>
+          <div className="text-xs text-muted-foreground space-y-2">
+            <div>
+              <span className="font-medium">Relief:</span>{" "}
+              {allProblems.slice(0, 3).join(", ")}{allProblems.length > 3 ? "..." : ""}
+            </div>
+            <div>
+              <span className="font-medium">Body feels:</span>{" "}
+              {allSensations.slice(0, 2).join(", ")}{allSensations.length > 2 ? "..." : ""}
+            </div>
+            <div>
+              <span className="font-medium">Body releases:</span>{" "}
+              {allReleases.slice(0, 2).join(", ")}{allReleases.length > 2 ? "..." : ""}
+            </div>
+            <div>
+              <span className="font-medium">Identity:</span>{" "}
+              {allIdentities.slice(0, 2).join(", ")}{allIdentities.length > 2 ? "..." : ""}
+            </div>
           </div>
         </div>
 

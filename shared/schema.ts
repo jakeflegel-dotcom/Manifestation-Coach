@@ -60,6 +60,40 @@ export type TimerDuration = typeof timerDurations[number];
 export const repeatCounts = [3, 5, 10] as const;
 export type RepeatCount = typeof repeatCounts[number];
 
+// Problem disappears options for need reframe
+export const problemDisappearsOptions = [
+  "Relief from constant stress",
+  "More freedom in my choices",
+  "Safety and security",
+  "Confidence in myself",
+  "Trust in my path",
+  "Energy and vitality",
+  "Peace of mind",
+  "Financial stability",
+  "Emotional balance",
+  "Physical comfort",
+  "Mental clarity",
+  "Self-worth and value"
+] as const;
+export type ProblemDisappearsOption = typeof problemDisappearsOptions[number];
+
+// Consequence options for need reframe
+export const consequenceOptions = [
+  "More stress accumulates",
+  "Less freedom to choose",
+  "Opportunities keep passing",
+  "Health keeps declining",
+  "Relationships strain further",
+  "Dreams fade away",
+  "Energy depletes more",
+  "Anxiety increases",
+  "Self-doubt grows",
+  "Motivation disappears",
+  "Life feels stuck",
+  "Joy becomes harder to find"
+] as const;
+export type ConsequenceOption = typeof consequenceOptions[number];
+
 // Body sensations for need reframe
 export const bodySensations = [
   "Chest tightness",
@@ -69,7 +103,11 @@ export const bodySensations = [
   "Low energy",
   "Restlessness",
   "Shoulder tension",
-  "Throat tightness"
+  "Throat tightness",
+  "Heart racing",
+  "Back pain",
+  "Headache or pressure",
+  "Feeling disconnected"
 ] as const;
 export type BodySensation = typeof bodySensations[number];
 
@@ -82,7 +120,11 @@ export const bodyReleases = [
   "Jaw relaxes",
   "Energy rises",
   "Stomach settles",
-  "Body stills"
+  "Body stills",
+  "Heart calms",
+  "Muscles loosen",
+  "Warmth spreads",
+  "Lightness returns"
 ] as const;
 export type BodyRelease = typeof bodyReleases[number];
 
@@ -95,7 +137,11 @@ export const identityShifts = [
   "Stable creator",
   "Peaceful presence",
   "Secure foundation",
-  "Trusted authority"
+  "Trusted authority",
+  "Abundant receiver",
+  "Wise guide",
+  "Resilient survivor",
+  "Joyful being"
 ] as const;
 export type IdentityShift = typeof identityShifts[number];
 
@@ -181,11 +227,16 @@ export interface SessionData {
   bodyCuesNote: string;
   confidenceScore: number;
   // Need reframe data
-  problemDisappears: string;
-  consequenceIfNot: string;
-  bodySensation: BodySensation | "";
-  bodyRelease: BodyRelease | "";
-  identityShift: IdentityShift | "";
+  problemDisappears: string[];
+  problemDisappearsCustom: string;
+  consequenceIfNot: string[];
+  consequenceIfNotCustom: string;
+  bodySensations: string[];
+  bodySensationsCustom: string;
+  bodyReleases: string[];
+  bodyReleasesCustom: string;
+  identityShifts: string[];
+  identityShiftsCustom: string;
   needStatement: string;
 }
 
@@ -204,11 +255,16 @@ export const defaultSessionData: SessionData = {
   bodyCuesNote: "",
   confidenceScore: 7,
   // Need reframe defaults
-  problemDisappears: "",
-  consequenceIfNot: "",
-  bodySensation: "",
-  bodyRelease: "",
-  identityShift: "",
+  problemDisappears: [],
+  problemDisappearsCustom: "",
+  consequenceIfNot: [],
+  consequenceIfNotCustom: "",
+  bodySensations: [],
+  bodySensationsCustom: "",
+  bodyReleases: [],
+  bodyReleasesCustom: "",
+  identityShifts: [],
+  identityShiftsCustom: "",
   needStatement: "",
 };
 
