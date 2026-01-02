@@ -1,18 +1,165 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+// Categories for manifestations
+export const categories = [
+  "Money/Income",
+  "Health",
+  "Relationships",
+  "Career",
+  "Skill",
+  "Other"
+] as const;
+
+export type Category = typeof categories[number];
+
+// Time horizons
+export const timeHorizons = ["Soon", "Weeks", "Months", "Long-term"] as const;
+export type TimeHorizon = typeof timeHorizons[number];
+
+// Manifestation statuses
+export const manifestationStatuses = ["Active", "Paused", "Fulfilled", "Archived"] as const;
+export type ManifestationStatus = typeof manifestationStatuses[number];
+
+// Feeling tags available
+export const feelingTags = [
+  "Calm",
+  "Relief",
+  "Gratitude",
+  "Joy",
+  "Confidence",
+  "Freedom",
+  "Safety",
+  "Pride",
+  "Peace",
+  "Excitement",
+  "Love",
+  "Abundance"
+] as const;
+
+export type FeelingTag = typeof feelingTags[number];
+
+// Timer durations in seconds
+export const timerDurations = [30, 60, 120, 300] as const;
+export type TimerDuration = typeof timerDurations[number];
+
+// Repeat counts
+export const repeatCounts = [3, 5, 10] as const;
+export type RepeatCount = typeof repeatCounts[number];
+
+// Modes
+export const modes = ["Morning", "Bedtime"] as const;
+export type Mode = typeof modes[number];
+
+// Manifestation table
+export const manifestations = pgTable("manifestations", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  title: text("title").notNull(),
+  category: text("category").notNull(),
+  needWant: text("need_want").notNull().default("want"),
+  timeHorizon: text("time_horizon").notNull(),
+  sceneText: text("scene_text"),
+  feelingTags: text("feeling_tags").array(),
+  feelingNote: text("feeling_note"),
+  anchorPhrase: text("anchor_phrase").default("I am now this."),
+  status: text("status").notNull().default("Active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertManifestationSchema = createInsertSchema(manifestations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type InsertManifestation = z.infer<typeof insertManifestationSchema>;
+export type Manifestation = typeof manifestations.$inferSelect;
+
+// Session log table
+export const sessionLogs = pgTable("session_logs", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  manifestationId: varchar("manifestation_id", { length: 36 }).notNull(),
+  dateTime: timestamp("date_time").defaultNow(),
+  durationSeconds: integer("duration_seconds").notNull(),
+  confidenceScore: integer("confidence_score"),
+  bodyCuesNote: text("body_cues_note"),
+  emotionsUsed: text("emotions_used").array(),
+});
+
+export const insertSessionLogSchema = createInsertSchema(sessionLogs).omit({
+  id: true,
+  dateTime: true,
+});
+
+export type InsertSessionLog = z.infer<typeof insertSessionLogSchema>;
+export type SessionLog = typeof sessionLogs.$inferSelect;
+
+// Settings (single row)
+export const settings = pgTable("settings", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  voiceEnabled: boolean("voice_enabled").default(true),
+  defaultTimerDuration: integer("default_timer_duration").default(120),
+  defaultRepeatCount: integer("default_repeat_count").default(5),
+  defaultAnchorPhrase: text("default_anchor_phrase").default("I am now this."),
+  mode: text("mode").default("Morning"),
+});
+
+export const insertSettingsSchema = createInsertSchema(settings).omit({
+  id: true,
+});
+
+export type InsertSettings = z.infer<typeof insertSettingsSchema>;
+export type Settings = typeof settings.$inferSelect;
+
+// Frontend-specific types for session flow
+export interface SessionData {
+  manifestationId?: string;
+  title: string;
+  category: Category;
+  needWant: "need" | "want";
+  timeHorizon: TimeHorizon;
+  sceneText: string;
+  avoidHow: boolean;
+  feelingTags: FeelingTag[];
+  feelingNote: string;
+  anchorPhrase: string;
+  repeatCount: RepeatCount;
+  timerDuration: TimerDuration;
+  bodyCuesNote: string;
+  confidenceScore: number;
+}
+
+export const defaultSessionData: SessionData = {
+  title: "",
+  category: "Other",
+  needWant: "want",
+  timeHorizon: "Weeks",
+  sceneText: "",
+  avoidHow: true,
+  feelingTags: [],
+  feelingNote: "",
+  anchorPhrase: "I am now this.",
+  repeatCount: 5,
+  timerDuration: 120,
+  bodyCuesNote: "",
+  confidenceScore: 7,
+};
+
+// Streak data type
+export interface StreakData {
+  currentStreak: number;
+  longestStreak: number;
+  totalSessions: number;
+  lastSessionDate: string | null;
+}
+
+// Analytics data type
+export interface AnalyticsData {
+  daysThisMonth: number;
+  averageConfidence: number;
+  totalSessions: number;
+  emotionFrequency: Record<string, number>;
+  monthlyPractice: { day: number; practiced: boolean }[];
+}

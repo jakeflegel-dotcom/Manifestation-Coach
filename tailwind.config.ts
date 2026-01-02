@@ -9,6 +9,8 @@ export default {
         lg: ".5625rem", /* 9px */
         md: ".375rem", /* 6px */
         sm: ".1875rem", /* 3px */
+        "2xl": "1rem",
+        "3xl": "1.5rem",
       },
       colors: {
         // Flat / base colors (regular buttons)
@@ -83,8 +85,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        sans: ["Inter", "var(--font-sans)", "sans-serif"],
+        serif: ["Crimson Text", "var(--font-serif)", "serif"],
         mono: ["var(--font-mono)"],
       },
       keyframes: {
