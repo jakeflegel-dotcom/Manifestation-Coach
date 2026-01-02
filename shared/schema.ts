@@ -22,7 +22,7 @@ export type TimeHorizon = typeof timeHorizons[number];
 export const manifestationStatuses = ["Active", "Paused", "Fulfilled", "Archived"] as const;
 export type ManifestationStatus = typeof manifestationStatuses[number];
 
-// Feeling tags available
+// Feeling tags available - expanded for variety
 export const feelingTags = [
   "Calm",
   "Relief",
@@ -35,7 +35,19 @@ export const feelingTags = [
   "Peace",
   "Excitement",
   "Love",
-  "Abundance"
+  "Abundance",
+  "Empowered",
+  "Secure",
+  "Fulfilled",
+  "Unstoppable",
+  "Blissful",
+  "Centered",
+  "Worthy",
+  "Content",
+  "Inspired",
+  "Victorious",
+  "Serene",
+  "Radiant"
 ] as const;
 
 export type FeelingTag = typeof feelingTags[number];

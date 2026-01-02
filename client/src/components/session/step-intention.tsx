@@ -1,9 +1,55 @@
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
 import { categories, timeHorizons, type Category, type TimeHorizon } from "@shared/schema";
+import { Lightbulb, RefreshCw } from "lucide-react";
+
+// 10 common manifestation examples
+const commonExamples = [
+  { title: "Financial abundance and wealth", category: "Money/Income" },
+  { title: "Perfect health and vitality", category: "Health" },
+  { title: "Loving and supportive relationship", category: "Relationships" },
+  { title: "Dream career opportunity", category: "Career" },
+  { title: "Debt-free life", category: "Money/Income" },
+  { title: "Confident public speaking", category: "Skill" },
+  { title: "Inner peace and calm", category: "Health" },
+  { title: "Successful business venture", category: "Career" },
+  { title: "Strong and fit body", category: "Health" },
+  { title: "Deep connection with family", category: "Relationships" },
+];
+
+// Additional ideas that can be randomly selected
+const additionalIdeas = [
+  { title: "Multiple streams of passive income", category: "Money/Income" },
+  { title: "Healing from past trauma", category: "Health" },
+  { title: "Finding my soulmate", category: "Relationships" },
+  { title: "Promotion to leadership role", category: "Career" },
+  { title: "Mastering a new language", category: "Skill" },
+  { title: "Beautiful home in my dream location", category: "Other" },
+  { title: "Creative breakthrough and inspiration", category: "Skill" },
+  { title: "Freedom from anxiety", category: "Health" },
+  { title: "Attracting loyal friendships", category: "Relationships" },
+  { title: "Launching my own product", category: "Career" },
+  { title: "Restful and rejuvenating sleep", category: "Health" },
+  { title: "Travel adventures around the world", category: "Other" },
+  { title: "Abundance mindset replacing scarcity", category: "Other" },
+  { title: "Recognition for my talents", category: "Career" },
+  { title: "Physical flexibility and strength", category: "Health" },
+  { title: "Harmonious work-life balance", category: "Career" },
+  { title: "Unexpected financial windfalls", category: "Money/Income" },
+  { title: "Magnetic charisma and presence", category: "Skill" },
+  { title: "Healing chronic pain", category: "Health" },
+  { title: "Building generational wealth", category: "Money/Income" },
+  { title: "Completing my creative project", category: "Skill" },
+  { title: "Attracting my ideal clients", category: "Career" },
+  { title: "Radiant confidence in social situations", category: "Skill" },
+  { title: "Perfect mentor appearing in my life", category: "Career" },
+  { title: "Breakthrough in my spiritual growth", category: "Other" },
+];
 
 interface StepIntentionProps {
   onNext: () => void;
@@ -12,8 +58,23 @@ interface StepIntentionProps {
 
 export function StepIntention({ onNext, onExit }: StepIntentionProps) {
   const { sessionData, updateSession } = useSession();
+  const [showExamples, setShowExamples] = useState(false);
+  const [displayedIdeas, setDisplayedIdeas] = useState(commonExamples);
 
   const isValid = sessionData.title.trim().length > 0;
+
+  const selectExample = (example: { title: string; category: string }) => {
+    updateSession({ 
+      title: example.title, 
+      category: example.category as Category 
+    });
+    setShowExamples(false);
+  };
+
+  const generateNewIdeas = () => {
+    const shuffled = [...additionalIdeas].sort(() => Math.random() - 0.5);
+    setDisplayedIdeas(shuffled.slice(0, 10));
+  };
 
   return (
     <SessionLayout
@@ -27,9 +88,21 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
     >
       <div className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="title" className="text-sm font-medium">
-            Title
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="title" className="text-sm font-medium">
+              Title
+            </Label>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowExamples(!showExamples)}
+              className="text-xs gap-1"
+              data-testid="button-show-examples"
+            >
+              <Lightbulb className="w-3 h-3" />
+              {showExamples ? "Hide ideas" : "Need ideas?"}
+            </Button>
+          </div>
           <Input
             id="title"
             placeholder="E.g., Financial abundance, Perfect health..."
@@ -39,6 +112,37 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
             data-testid="input-title"
           />
         </div>
+
+        {showExamples && (
+          <div className="space-y-3 p-4 bg-muted/50 rounded-xl">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">Popular manifestations</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={generateNewIdeas}
+                className="text-xs gap-1"
+                data-testid="button-generate-ideas"
+              >
+                <RefreshCw className="w-3 h-3" />
+                New ideas
+              </Button>
+            </div>
+            <div className="grid gap-2">
+              {displayedIdeas.map((example, i) => (
+                <button
+                  key={i}
+                  onClick={() => selectExample(example)}
+                  className="text-left p-3 rounded-lg bg-background border border-border/50 hover-elevate transition-colors"
+                  data-testid={`button-example-${i}`}
+                >
+                  <p className="text-sm font-medium">{example.title}</p>
+                  <p className="text-xs text-muted-foreground">{example.category}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="space-y-2">
           <Label className="text-sm font-medium">Category</Label>
