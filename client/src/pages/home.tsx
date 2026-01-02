@@ -61,7 +61,7 @@ export default function Home({ onStartSession }: HomeProps) {
 
       <main className="px-4 py-6">
         <div className="max-w-md mx-auto space-y-6">
-          <Card className={`border-primary/20 ${mode === "Bedtime" ? "bg-gradient-to-br from-indigo-500/10 to-purple-500/10 dark:from-indigo-900/20 dark:to-purple-900/20" : "bg-gradient-to-br from-primary/10 to-primary/5"}`}>
+          <Card className={`border-primary/20 ${mode === "Bedtime" ? "bg-gradient-to-br from-slate-500/10 to-slate-600/10 dark:from-slate-800/30 dark:to-slate-900/30" : "bg-gradient-to-br from-primary/10 to-primary/5"}`}>
             <CardContent className="p-6">
               <p className="text-sm text-muted-foreground mb-2" data-testid="text-mode-greeting">
                 {mode === "Bedtime" 
