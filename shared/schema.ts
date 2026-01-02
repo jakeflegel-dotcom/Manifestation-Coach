@@ -213,10 +213,10 @@ export const insertManifestationSchema = createInsertSchema(manifestations).omit
 export type InsertManifestation = z.infer<typeof insertManifestationSchema>;
 export type Manifestation = typeof manifestations.$inferSelect;
 
-// Session log table
+// Session log table - tracks practice history
 export const sessionLogs = pgTable("session_logs", {
   id: varchar("id", { length: 36 }).primaryKey(),
-  manifestationId: varchar("manifestation_id", { length: 36 }).notNull(),
+  manifestationId: varchar("manifestation_id", { length: 36 }),
   dateTime: timestamp("date_time").defaultNow(),
   durationSeconds: integer("duration_seconds").notNull(),
   confidenceScore: integer("confidence_score"),
@@ -230,6 +230,8 @@ export const sessionLogs = pgTable("session_logs", {
 export const insertSessionLogSchema = createInsertSchema(sessionLogs).omit({
   id: true,
   dateTime: true,
+}).extend({
+  manifestationId: z.string().nullable().optional(),
 });
 
 export type InsertSessionLog = z.infer<typeof insertSessionLogSchema>;

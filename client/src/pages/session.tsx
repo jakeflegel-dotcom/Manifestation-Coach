@@ -101,14 +101,14 @@ export default function Session() {
             },
           });
         }
-      }
-
-      if (manifestationId) {
-        await incrementPracticeMutation.mutateAsync(manifestationId);
+        
+        if (manifestationId) {
+          await incrementPracticeMutation.mutateAsync(manifestationId);
+        }
       }
 
       await createSessionLogMutation.mutateAsync({
-        manifestationId: manifestationId || "unsaved",
+        manifestationId: manifestationId || null,
         durationSeconds: sessionData.timerDuration,
         confidenceScore: sessionData.confidenceScore,
         bodyCuesNote: sessionData.bodyCuesNote || null,
