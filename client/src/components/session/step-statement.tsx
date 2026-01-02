@@ -1,10 +1,11 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
-import { Check, Sparkles, PenLine } from "lucide-react";
+import { Check, Sparkles, PenLine, Loader2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/lib/queryClient";
 
 interface StepStatementProps {
   onBack: () => void;
@@ -12,10 +13,9 @@ interface StepStatementProps {
   onExit: () => void;
 }
 
-function generateStatementOptions(
+function generateFallbackStatements(
   baseTitle: string,
-  feelingTags: string[],
-  category: string
+  feelingTags: string[]
 ): string[] {
   const feelings = feelingTags.length > 0 ? feelingTags : ["grateful", "peaceful"];
   const primaryFeeling = feelings[0]?.toLowerCase() || "grateful";
@@ -37,26 +37,53 @@ function generateStatementOptions(
 export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
   const { sessionData, updateSession } = useSession();
   
-  const statementOptions = useMemo(() => {
-    return generateStatementOptions(
-      sessionData.title,
-      sessionData.feelingTags,
-      sessionData.category
-    );
-  }, [sessionData.title, sessionData.feelingTags, sessionData.category]);
+  const [statementOptions, setStatementOptions] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [interpretation, setInterpretation] = useState("");
 
-  const findExistingIndex = () => {
-    if (sessionData.manifestationStatement) {
-      const idx = statementOptions.findIndex(s => s === sessionData.manifestationStatement);
-      return idx >= 0 ? idx : null;
-    }
-    return null;
-  };
-
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(findExistingIndex);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customStatement, setCustomStatement] = useState("");
+
+  useEffect(() => {
+    async function generateStatements() {
+      setIsLoading(true);
+      try {
+        const response = await apiRequest("POST", "/api/generate-statements", {
+          intention: sessionData.title,
+          feelings: sessionData.feelingTags,
+          scene: sessionData.sceneText,
+          category: sessionData.category,
+          needStatement: sessionData.needStatement,
+        });
+        
+        const data = await response.json();
+        
+        if (data.statements && Array.isArray(data.statements)) {
+          setStatementOptions(data.statements);
+          if (data.interpretation) {
+            setInterpretation(data.interpretation);
+          }
+        } else {
+          setStatementOptions(generateFallbackStatements(sessionData.title, sessionData.feelingTags));
+        }
+      } catch (error) {
+        console.error("Failed to generate statements:", error);
+        setStatementOptions(generateFallbackStatements(sessionData.title, sessionData.feelingTags));
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    if (sessionData.manifestationStatement) {
+      setStatementOptions([sessionData.manifestationStatement]);
+      setSelectedIndex(0);
+      setIsLoading(false);
+    } else {
+      generateStatements();
+    }
+  }, []);
 
   useEffect(() => {
     if (sessionData.manifestationStatement) {
@@ -199,7 +226,7 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
       currentStep={5}
       totalSteps={8}
       title="Choose Your Statement"
-      prompt="Select the manifestation statement that feels most true to you right now."
+      prompt={isLoading ? "Creating personalized statements from your inputs..." : "Select the manifestation statement that feels most true to you right now."}
       onBack={onBack}
       onNext={onNext}
       onExit={onExit}
@@ -232,34 +259,50 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
             <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
           </div>
         </div>
-        
-        {statementOptions.map((statement, index) => (
-          <Card
-            key={index}
-            className={`cursor-pointer transition-all ${
-              selectedIndex === index
-                ? "border-primary border-2 bg-primary/5"
-                : "hover-elevate"
-            }`}
-            onClick={() => handleSelect(index)}
-            data-testid={`card-statement-${index}`}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-start gap-3">
-                <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                  selectedIndex === index
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-muted-foreground"
-                }`}>
-                  {selectedIndex === index && <Check className="w-4 h-4" />}
-                </div>
-                <p className="text-base leading-relaxed">
-                  "{statement}"
-                </p>
+
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12 space-y-4">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground text-center">
+              Understanding your inputs and crafting personalized statements...
+            </p>
+          </div>
+        ) : (
+          <>
+            {interpretation && (
+              <div className="p-3 bg-muted/50 rounded-lg mb-4">
+                <p className="text-sm text-muted-foreground italic text-center">{interpretation}</p>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            )}
+            {statementOptions.map((statement, index) => (
+              <Card
+                key={index}
+                className={`cursor-pointer transition-all ${
+                  selectedIndex === index
+                    ? "border-primary border-2 bg-primary/5"
+                    : "hover-elevate"
+                }`}
+                onClick={() => handleSelect(index)}
+                data-testid={`card-statement-${index}`}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                      selectedIndex === index
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-muted-foreground"
+                    }`}>
+                      {selectedIndex === index && <Check className="w-4 h-4" />}
+                    </div>
+                    <p className="text-base leading-relaxed">
+                      "{statement}"
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </>
+        )}
       </div>
     </SessionLayout>
   );
