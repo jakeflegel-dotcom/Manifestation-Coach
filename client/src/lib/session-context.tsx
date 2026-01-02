@@ -1,16 +1,19 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { type SessionData, defaultSessionData, type Manifestation } from "@shared/schema";
 
+type SessionMode = "create" | "review";
+
 interface SessionContextType {
   sessionData: SessionData;
   updateSession: (updates: Partial<SessionData>) => void;
   resetSession: () => void;
   loadFromManifestation: (manifestation: Manifestation) => void;
-  loadFromSnapshot: (snapshot: SessionData) => void;
   currentStep: number;
   setCurrentStep: (step: number) => void;
   isInSession: boolean;
+  sessionMode: SessionMode;
   startSession: () => void;
+  startReviewSession: (snapshot: SessionData) => void;
   endSession: () => void;
 }
 
@@ -20,6 +23,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [sessionData, setSessionData] = useState<SessionData>(defaultSessionData);
   const [currentStep, setCurrentStep] = useState(0);
   const [isInSession, setIsInSession] = useState(false);
+  const [sessionMode, setSessionMode] = useState<SessionMode>("create");
 
   const updateSession = (updates: Partial<SessionData>) => {
     setSessionData((prev) => ({ ...prev, ...updates }));
@@ -28,6 +32,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const resetSession = () => {
     setSessionData(defaultSessionData);
     setCurrentStep(0);
+    setSessionMode("create");
   };
 
   const loadFromManifestation = (manifestation: Manifestation) => {
@@ -45,15 +50,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const loadFromSnapshot = (snapshot: SessionData) => {
+  const startSession = () => {
+    setSessionMode("create");
+    setIsInSession(true);
+    setCurrentStep(1);
+  };
+
+  const startReviewSession = (snapshot: SessionData) => {
     setSessionData({
       ...defaultSessionData,
       ...snapshot,
       manifestationId: undefined,
     });
-  };
-
-  const startSession = () => {
+    setSessionMode("review");
     setIsInSession(true);
     setCurrentStep(1);
   };
@@ -61,6 +70,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const endSession = () => {
     setIsInSession(false);
     setCurrentStep(0);
+    setSessionMode("create");
     resetSession();
   };
 
@@ -71,11 +81,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         updateSession,
         resetSession,
         loadFromManifestation,
-        loadFromSnapshot,
         currentStep,
         setCurrentStep,
         isInSession,
+        sessionMode,
         startSession,
+        startReviewSession,
         endSession,
       }}
     >

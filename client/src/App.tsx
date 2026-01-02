@@ -16,7 +16,7 @@ import { type Manifestation, type SessionData } from "@shared/schema";
 
 function AppContent() {
   const [location, setLocation] = useLocation();
-  const { startSession, loadFromManifestation, loadFromSnapshot, isInSession } = useSession();
+  const { startSession, loadFromManifestation, startReviewSession, isInSession } = useSession();
 
   const handleStartSession = (manifestation?: Manifestation) => {
     if (manifestation) {
@@ -27,8 +27,7 @@ function AppContent() {
   };
 
   const handleRepeatSession = (sessionData: SessionData) => {
-    loadFromSnapshot(sessionData);
-    startSession();
+    startReviewSession(sessionData);
     setLocation("/session");
   };
 

@@ -6,6 +6,8 @@ import { StepFeeling } from "./step-feeling";
 import { StepAnchor } from "./step-anchor";
 import { StepTimer } from "./step-timer";
 import { StepRelease } from "./step-release";
+import { StepReview } from "./step-review";
+import { StepExercise } from "./step-exercise";
 
 interface SessionFlowProps {
   onComplete: () => void;
@@ -14,10 +16,25 @@ interface SessionFlowProps {
 }
 
 export function SessionFlow({ onComplete, onExit, isSubmitting }: SessionFlowProps) {
-  const { currentStep, setCurrentStep } = useSession();
+  const { currentStep, setCurrentStep, sessionMode } = useSession();
 
   const goNext = () => setCurrentStep(currentStep + 1);
   const goBack = () => setCurrentStep(currentStep - 1);
+
+  if (sessionMode === "review") {
+    switch (currentStep) {
+      case 1:
+        return <StepReview onNext={goNext} onExit={onExit} />;
+      case 2:
+        return <StepExercise onBack={goBack} onNext={goNext} onExit={onExit} />;
+      case 3:
+        return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
+      case 4:
+        return <StepRelease onBack={goBack} onComplete={onComplete} onExit={onExit} isSubmitting={isSubmitting} />;
+      default:
+        return null;
+    }
+  }
 
   switch (currentStep) {
     case 1:
