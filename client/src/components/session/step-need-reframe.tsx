@@ -437,7 +437,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         currentStep={2}
         totalSteps={7}
         title="The Shift"
-        prompt="Pick the MOST important identity result."
+        prompt={`When "${sessionData.title}" is yours, who do you become?`}
         onBack={() => setPhase("body")}
         onNext={onNext}
         onExit={onExit}
@@ -455,26 +455,30 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <p className="text-sm font-medium text-foreground" data-testid="text-desired-feeling">{desiredFeeling}</p>
             </div>
           </div>
-          
-          {/* The Need Switch - Behavior/Mindset */}
-          <div className="p-4 bg-card border border-border rounded-xl">
-            <div className="flex items-center gap-2 mb-2">
-              <ArrowRight className="w-4 h-4 text-primary" />
-              <p className="text-sm font-medium">The Need Switch</p>
-            </div>
-            <p className="text-xs text-muted-foreground italic" data-testid="text-identity-quote">
-              "{quotes.identity}"
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              Visualize: Your body already knows this is handled. You function differently now.
-            </p>
+
+          {/* Write your own - FIRST option */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Plus className="w-3 h-3" />
+              Write your own identity
+            </Label>
+            <Input
+              value={sessionData.identityShiftsCustom}
+              onChange={(e) => {
+                updateSession({ 
+                  identityShiftsCustom: e.target.value,
+                  identityShifts: [] // Clear preset selection when typing custom
+                });
+              }}
+              placeholder="e.g., A confident leader, A peaceful soul..."
+              className="h-11 rounded-xl"
+              data-testid="input-identity-custom"
+            />
           </div>
 
-          <p className="text-base font-medium">
-            Who do you become? <span className="text-muted-foreground text-sm">(Pick one)</span>
-          </p>
+          <p className="text-sm text-muted-foreground text-center">or choose one below</p>
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[200px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[180px] overflow-y-auto">
             {identityShifts.map((identity) => {
               const isSelected = sessionData.identityShifts[0] === identity;
               return (
@@ -501,40 +505,31 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             })}
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm font-medium flex items-center gap-2">
-              <Plus className="w-3 h-3" />
-              Or write your own
-            </Label>
-            <Input
-              value={sessionData.identityShiftsCustom}
-              onChange={(e) => {
-                updateSession({ 
-                  identityShiftsCustom: e.target.value,
-                  identityShifts: [] // Clear preset selection when typing custom
-                });
-              }}
-              placeholder="e.g., Fearless adventurer, Loving parent..."
-              className="h-11 rounded-xl"
-              data-testid="input-identity-custom"
-            />
-          </div>
-
           {/* Additional experiences when adopting this mindset */}
           {hasSelection && (
             <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
-              <p className="text-xs text-accent-foreground/70 mb-2">WHEN YOU BECOME A <span className="uppercase font-semibold">{selectedIdentity}</span>, YOU ALSO EXPERIENCE:</p>
-              <div className="flex flex-wrap gap-2" data-testid="list-secondary-benefits">
-                {sessionData.bodyReleases.slice(0, 3).map((release, i) => (
-                  <span key={i} className="text-xs px-2.5 py-1 bg-accent/20 rounded-full text-foreground font-medium">
-                    {release}
-                  </span>
+              <p className="text-xs font-medium text-foreground mb-3">
+                As a <span className="text-primary font-semibold">{selectedIdentity}</span>, you will also:
+              </p>
+              <div className="space-y-2" data-testid="list-secondary-benefits">
+                {sessionData.bodyReleases.slice(0, 2).map((release, i) => (
+                  <div key={i} className="flex items-center gap-2 text-sm">
+                    <Check className="w-4 h-4 text-accent-foreground" />
+                    <span>Feel {release.toLowerCase()}</span>
+                  </div>
                 ))}
                 {sessionData.problemDisappears.slice(0, 2).map((problem, i) => (
-                  <span key={`p-${i}`} className="text-xs px-2.5 py-1 bg-primary/20 rounded-full text-foreground font-medium">
-                    No more {problem.toLowerCase()}
-                  </span>
+                  <div key={`p-${i}`} className="flex items-center gap-2 text-sm">
+                    <Check className="w-4 h-4 text-primary" />
+                    <span>Release {problem.toLowerCase()}</span>
+                  </div>
                 ))}
+                {desiredFeeling && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Check className="w-4 h-4 text-accent-foreground" />
+                    <span>Experience {desiredFeeling.toLowerCase()} in your body</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
