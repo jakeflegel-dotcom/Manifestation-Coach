@@ -161,22 +161,28 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             What problems would stop existing?
           </p>
 
-          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
             {problemDisappearsOptions.map((option) => {
               const isSelected = sessionData.problemDisappears.includes(option);
               return (
                 <button
                   key={option}
                   onClick={() => toggleArrayItem("problemDisappears", option)}
-                  className={`p-3 rounded-xl text-sm text-left transition-all flex items-center gap-2 ${
+                  className={`p-3.5 rounded-xl text-sm text-left transition-all duration-200 flex items-center gap-2.5 border ${
                     isSelected
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover-elevate"
+                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
+                      : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
                   }`}
                   data-testid={`button-problem-${option.replace(/\s+/g, '-').toLowerCase()}`}
                 >
-                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                  <span>{option}</span>
+                  <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-all ${
+                    isSelected 
+                      ? "bg-primary-foreground/20" 
+                      : "bg-muted border border-border"
+                  }`}>
+                    {isSelected && <Check className="w-3 h-3" />}
+                  </div>
+                  <span className="font-medium">{option}</span>
                 </button>
               );
             })}
@@ -240,22 +246,28 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             If this doesn't change in 6-12 months, what becomes harder?
           </p>
 
-          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
             {consequenceOptions.map((option) => {
               const isSelected = sessionData.consequenceIfNot.includes(option);
               return (
                 <button
                   key={option}
                   onClick={() => toggleArrayItem("consequenceIfNot", option)}
-                  className={`p-3 rounded-xl text-sm text-left transition-all flex items-center gap-2 ${
+                  className={`p-3.5 rounded-xl text-sm text-left transition-all duration-200 flex items-center gap-2.5 border ${
                     isSelected
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover-elevate"
+                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
+                      : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
                   }`}
                   data-testid={`button-consequence-${option.replace(/\s+/g, '-').toLowerCase()}`}
                 >
-                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                  <span>{option}</span>
+                  <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-all ${
+                    isSelected 
+                      ? "bg-primary-foreground/20" 
+                      : "bg-muted border border-border"
+                  }`}>
+                    {isSelected && <Check className="w-3 h-3" />}
+                  </div>
+                  <span className="font-medium">{option}</span>
                 </button>
               );
             })}
@@ -331,15 +343,21 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                   <button
                     key={sensation}
                     onClick={() => toggleArrayItem("bodySensations", sensation)}
-                    className={`p-2.5 rounded-xl text-xs text-left transition-all flex items-center gap-2 ${
+                    className={`p-3 rounded-xl text-xs text-left transition-all duration-200 flex items-center gap-2 border ${
                       isSelected
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover-elevate"
+                        ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
+                        : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
                     }`}
                     data-testid={`button-sensation-${sensation.replace(/\s+/g, '-').toLowerCase()}`}
                   >
-                    {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                    <span>{sensation}</span>
+                    <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 transition-all ${
+                      isSelected 
+                        ? "bg-primary-foreground/20" 
+                        : "bg-muted border border-border"
+                    }`}>
+                      {isSelected && <Check className="w-2.5 h-2.5" />}
+                    </div>
+                    <span className="font-medium">{sensation}</span>
                   </button>
                 );
               })}
@@ -364,15 +382,21 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                   <button
                     key={release}
                     onClick={() => toggleArrayItem("bodyReleases", release)}
-                    className={`p-2.5 rounded-xl text-xs text-left transition-all flex items-center gap-2 ${
+                    className={`p-3 rounded-xl text-xs text-left transition-all duration-200 flex items-center gap-2 border ${
                       isSelected
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover-elevate"
+                        ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
+                        : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
                     }`}
                     data-testid={`button-release-${release.replace(/\s+/g, '-').toLowerCase()}`}
                   >
-                    {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                    <span>{release}</span>
+                    <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 transition-all ${
+                      isSelected 
+                        ? "bg-primary-foreground/20" 
+                        : "bg-muted border border-border"
+                    }`}>
+                      {isSelected && <Check className="w-2.5 h-2.5" />}
+                    </div>
+                    <span className="font-medium">{release}</span>
                   </button>
                 );
               })}
@@ -430,22 +454,28 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             Who do you become when this is handled?
           </p>
 
-          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
             {identityShifts.map((identity) => {
               const isSelected = sessionData.identityShifts.includes(identity);
               return (
                 <button
                   key={identity}
                   onClick={() => toggleArrayItem("identityShifts", identity)}
-                  className={`p-3.5 rounded-xl text-sm text-left transition-all flex items-center gap-2 ${
+                  className={`p-3.5 rounded-xl text-sm text-left transition-all duration-200 flex items-center gap-2.5 border ${
                     isSelected
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover-elevate"
+                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
+                      : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
                   }`}
                   data-testid={`button-identity-${identity.replace(/\s+/g, '-').toLowerCase()}`}
                 >
-                  {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                  <span>{identity}</span>
+                  <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-all ${
+                    isSelected 
+                      ? "bg-primary-foreground/20" 
+                      : "bg-muted border border-border"
+                  }`}>
+                    {isSelected && <Check className="w-3 h-3" />}
+                  </div>
+                  <span className="font-medium">{identity}</span>
                 </button>
               );
             })}
