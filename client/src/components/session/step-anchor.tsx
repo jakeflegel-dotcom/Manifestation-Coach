@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
 import { repeatCounts, type RepeatCount } from "@shared/schema";
-import { playStartChime, playEndChime, speakPhrase } from "@/lib/audio";
+import { playStartChime, playEndChime, speakSequence } from "@/lib/audio";
 import { Volume2, VolumeX, Eye, Sparkles, ChevronUp, ArrowRight, Mic } from "lucide-react";
 
 const visualizationDurations = [15, 30, 60, 90] as const;
@@ -69,7 +69,8 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
     if (phase === "affirm" && localVoice && !hasSpokenRef.current) {
       hasSpokenRef.current = true;
       setTimeout(() => {
-        speakPhrase("I am this now. " + sessionData.anchorPhrase);
+        // Speak anchor phrase first, then "I am this now"
+        speakSequence([sessionData.anchorPhrase, "I am this now."], 1000);
       }, 500);
     }
   }, [phase, localVoice, sessionData.anchorPhrase]);
@@ -90,7 +91,8 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
   };
 
   const speakAffirmation = () => {
-    speakPhrase("I am this now. " + sessionData.anchorPhrase);
+    // Speak anchor phrase first, then "I am this now"
+    speakSequence([sessionData.anchorPhrase, "I am this now."], 1000);
   };
 
   // SETUP PHASE - Choose visualization time and rounds
@@ -340,15 +342,15 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
         nextDisabled={true}
       >
         <div className="space-y-6 py-4">
-          <div className="p-8 bg-primary/10 border-2 border-primary/30 rounded-2xl animate-pulse">
-            <p className="font-serif text-3xl text-center leading-relaxed font-medium text-primary" data-testid="text-affirm-statement">
-              "I am this now."
+          <div className="p-6 bg-card border border-border rounded-2xl">
+            <p className="font-serif text-xl text-center leading-relaxed" data-testid="text-affirm-phrase">
+              "{sessionData.anchorPhrase}"
             </p>
           </div>
 
-          <div className="p-6 bg-card border border-border rounded-2xl">
-            <p className="font-serif text-xl text-center leading-relaxed text-muted-foreground" data-testid="text-affirm-phrase">
-              "{sessionData.anchorPhrase}"
+          <div className="p-8 bg-primary/10 border-2 border-primary/30 rounded-2xl animate-pulse">
+            <p className="font-serif text-3xl text-center leading-relaxed font-medium text-primary" data-testid="text-affirm-statement">
+              "I am this now."
             </p>
           </div>
 
