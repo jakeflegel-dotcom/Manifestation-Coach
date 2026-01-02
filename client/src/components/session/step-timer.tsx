@@ -17,12 +17,12 @@ interface StepTimerProps {
 export function StepTimer({ onBack, onNext, onExit }: StepTimerProps) {
   const { sessionData, updateSession } = useSession();
   const { mode } = useTheme();
-  const [timeRemaining, setTimeRemaining] = useState(sessionData.timerDuration);
+  const [timeRemaining, setTimeRemaining] = useState<number>(sessionData.timerDuration);
   const [isRunning, setIsRunning] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const isComplete = timeRemaining === 0;
+  const isComplete = timeRemaining <= 0;
   const progress = hasStarted 
     ? ((sessionData.timerDuration - timeRemaining) / sessionData.timerDuration) * 100 
     : 0;

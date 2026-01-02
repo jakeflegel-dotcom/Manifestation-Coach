@@ -128,7 +128,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
     updateSession({ title: idea });
   };
 
-  const shuffleIdeas = () => {
+  const generateNewIdeas = () => {
     if (selectedCategory) {
       const allIdeas = manifestationIdeas[selectedCategory];
       const shuffled = [...allIdeas].sort(() => Math.random() - 0.5);
@@ -312,12 +312,12 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
           <Button
             variant="outline"
             size="sm"
-            onClick={shuffleIdeas}
+            onClick={generateNewIdeas}
             className="gap-1"
-            data-testid="button-shuffle-ideas"
+            data-testid="button-generate-ideas"
           >
             <RefreshCw className="w-3 h-3" />
-            Shuffle
+            New Ideas
           </Button>
         </div>
 
