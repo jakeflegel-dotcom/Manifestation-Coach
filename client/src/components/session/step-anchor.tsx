@@ -86,7 +86,7 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
         onBack={onBack}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-6">
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
@@ -189,7 +189,7 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
         onBack={() => currentRound === 1 ? setPhase("setup") : null}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-8 py-4">
           <div className="p-8 bg-card border border-border rounded-2xl">
@@ -239,7 +239,7 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
         onBack={() => setPhase("phrase")}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-8 py-4">
           <div className="flex items-center justify-center">
@@ -304,7 +304,7 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
         onBack={() => setPhase("visualize")}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-6 py-4">
           <div className="p-6 bg-card border border-border rounded-2xl">

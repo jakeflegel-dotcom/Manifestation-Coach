@@ -204,7 +204,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onBack={onBack}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-6">
           <div className="p-5 bg-card border border-border rounded-xl">
@@ -261,7 +261,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onBack={() => setPhase("intro")}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-5">
           <p className="text-sm text-muted-foreground text-center">
@@ -340,7 +340,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onBack={() => setPhase("problem")}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-5">
           <div className="p-4 bg-muted/50 rounded-xl border border-border">
@@ -431,7 +431,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onBack={() => setPhase("consequence")}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-5">
           <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
@@ -559,7 +559,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         onBack={() => setPhase("body")}
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-5">
           {/* Current vs Desired State Contrast */}

@@ -248,7 +248,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
         prompt="What area of your life do you want to transform?"
         onNext={onNext}
         onExit={onExit}
-        nextDisabled={true}
+        hideNext={true}
       >
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground text-center mb-2">
