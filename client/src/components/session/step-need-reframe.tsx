@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,7 +9,8 @@ import {
   consequenceOptions,
   bodySensations, 
   bodyReleases, 
-  identityShifts
+  identityShifts,
+  wantNeedQuotes
 } from "@shared/schema";
 import { ArrowRight, Heart, Brain, User, Sparkles, AlertCircle, Check, Plus } from "lucide-react";
 
@@ -21,9 +22,29 @@ interface StepNeedReframeProps {
 
 type Phase = "intro" | "problem" | "consequence" | "body" | "identity" | "statement";
 
+function getRandomQuotes() {
+  const allQuotes = [
+    ...wantNeedQuotes.core,
+    ...wantNeedQuotes.mindBody,
+    ...wantNeedQuotes.short,
+    ...wantNeedQuotes.identity
+  ];
+  const shuffled = [...allQuotes].sort(() => Math.random() - 0.5);
+  return {
+    intro: shuffled[0],
+    problem: shuffled[1],
+    consequence: shuffled[2],
+    body: shuffled[3],
+    identity: shuffled[4],
+    statement: shuffled[5]
+  };
+}
+
 export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps) {
   const { sessionData, updateSession } = useSession();
   const [phase, setPhase] = useState<Phase>("intro");
+  
+  const quotes = useMemo(() => getRandomQuotes(), []);
 
   const toggleArrayItem = (
     field: "problemDisappears" | "consequenceIfNot" | "bodySensations" | "bodyReleases" | "identityShifts",
@@ -73,9 +94,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
               Manifestations work faster when your body cooperates. Your body cooperates with <span className="text-foreground font-medium">needs</span>, not just wants.
             </p>
-            <p className="text-sm font-medium text-center py-3 border-t border-border">
-              "Needs manifest because the body cooperates.<br/>
-              Wants stall when the body doesn't believe them."
+            <p className="text-sm font-medium text-center py-3 border-t border-border italic" data-testid="text-intro-quote">
+              "{quotes.intro}"
             </p>
           </div>
 
@@ -132,8 +152,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <Brain className="w-4 h-4 text-primary" />
               <p className="text-sm font-medium">Cognitive Shift</p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Select all that apply. What relief does this bring?
+            <p className="text-xs text-muted-foreground italic" data-testid="text-problem-quote">
+              "{quotes.problem}"
             </p>
           </div>
 
@@ -211,8 +231,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <AlertCircle className="w-4 h-4 text-muted-foreground" />
               <p className="text-sm font-medium">Reality Check</p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              No catastrophizing. Select all honest truths.
+            <p className="text-xs text-muted-foreground italic" data-testid="text-consequence-quote">
+              "{quotes.consequence}"
             </p>
           </div>
 
@@ -295,8 +315,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <Heart className="w-4 h-4 text-accent-foreground" />
               <p className="text-sm font-medium">Critical Step</p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Moving the desire into the nervous system. Select all that apply.
+            <p className="text-xs text-muted-foreground italic" data-testid="text-body-quote">
+              "{quotes.body}"
             </p>
           </div>
 
@@ -401,8 +421,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <User className="w-4 h-4 text-primary" />
               <p className="text-sm font-medium">Identity Shift</p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              This becomes who you ARE. Select all that resonate.
+            <p className="text-xs text-muted-foreground italic" data-testid="text-identity-quote">
+              "{quotes.identity}"
             </p>
           </div>
 

@@ -145,6 +145,38 @@ export const identityShifts = [
 ] as const;
 export type IdentityShift = typeof identityShifts[number];
 
+// Want vs Need quotes for rotation
+export const wantNeedQuotes = {
+  core: [
+    "A want asks the universe. A need aligns the body.",
+    "Wants are imagined. Needs are embodied.",
+    "Manifestation responds to regulation, not desire.",
+    "A need is something your nervous system agrees must exist.",
+    "Wants live in thought. Needs live in the body."
+  ],
+  mindBody: [
+    "A want is a thought. A need is a state.",
+    "When the body believes something is necessary, reality follows.",
+    "You don't manifest what you want—you manifest what your system requires.",
+    "Needs manifest faster because they settle the system.",
+    "The universe responds when the body says 'this must be so.'"
+  ],
+  short: [
+    "Needs move reality. Wants decorate it.",
+    "Desire asks. Necessity activates.",
+    "If it doesn't regulate you, it won't materialize.",
+    "Wants hope. Needs resolve.",
+    "Needs are non-negotiable."
+  ],
+  identity: [
+    "A want is optional. A need defines how you function.",
+    "Needs arise from who you must be, not what you wish for.",
+    "When a desire becomes identity-level, it becomes inevitable.",
+    "Needs are about coherence, not craving.",
+    "You manifest what allows you to function as yourself."
+  ]
+} as const;
+
 // Modes
 export const modes = ["Morning", "Bedtime"] as const;
 export type Mode = typeof modes[number];
