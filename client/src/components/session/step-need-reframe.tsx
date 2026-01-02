@@ -526,6 +526,25 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             />
           </div>
 
+          {/* Additional experiences when adopting this mindset */}
+          {hasSelection && (
+            <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
+              <p className="text-xs text-accent-foreground/70 mb-2">WHEN YOU BECOME A <span className="uppercase font-semibold">{selectedIdentity}</span>, YOU ALSO EXPERIENCE:</p>
+              <div className="flex flex-wrap gap-2" data-testid="list-secondary-benefits">
+                {sessionData.bodyReleases.slice(0, 3).map((release, i) => (
+                  <span key={i} className="text-xs px-2.5 py-1 bg-accent/20 rounded-full text-foreground font-medium">
+                    {release}
+                  </span>
+                ))}
+                {sessionData.problemDisappears.slice(0, 2).map((problem, i) => (
+                  <span key={`p-${i}`} className="text-xs px-2.5 py-1 bg-primary/20 rounded-full text-foreground font-medium">
+                    No more {problem.toLowerCase()}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
             onClick={() => {
