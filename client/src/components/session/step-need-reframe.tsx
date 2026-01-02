@@ -424,43 +424,69 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // IDENTITY PHASE
+  // IDENTITY PHASE - Single select for most important identity
   if (phase === "identity") {
-    const hasSelection = sessionData.identityShifts.length > 0 || sessionData.identityShiftsCustom.trim();
+    const selectedIdentity = sessionData.identityShifts[0] || sessionData.identityShiftsCustom.trim();
+    const hasSelection = !!selectedIdentity;
+    
+    // Get the primary sensation and release for the contrast view
+    const currentFeeling = sessionData.bodySensations[0] || sessionData.bodySensationsCustom.split(",")[0]?.trim() || "tension";
+    const desiredFeeling = sessionData.bodyReleases[0] || sessionData.bodyReleasesCustom.split(",")[0]?.trim() || "ease";
+    
+    // Single select handler - replaces instead of toggles
+    const selectIdentity = (identity: string) => {
+      updateSession({ identityShifts: [identity] });
+    };
     
     return (
       <SessionLayout
         currentStep={2}
         totalSteps={7}
-        title="Identity Lock-In"
-        prompt="Needs are identity-linked. Wants are optional."
+        title="The Shift"
+        prompt="Pick the MOST important identity result."
         onBack={() => setPhase("body")}
         onNext={onNext}
         onExit={onExit}
         nextDisabled={true}
       >
         <div className="space-y-5">
-          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
+          {/* Current vs Desired State Contrast */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-4 bg-muted/50 rounded-xl border border-border">
+              <p className="text-xs text-muted-foreground mb-1">NOW I FEEL</p>
+              <p className="text-sm font-medium text-foreground" data-testid="text-current-feeling">{currentFeeling}</p>
+            </div>
+            <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
+              <p className="text-xs text-primary/70 mb-1">I WILL FEEL</p>
+              <p className="text-sm font-medium text-foreground" data-testid="text-desired-feeling">{desiredFeeling}</p>
+            </div>
+          </div>
+          
+          {/* The Need Switch - Behavior/Mindset */}
+          <div className="p-4 bg-card border border-border rounded-xl">
             <div className="flex items-center gap-2 mb-2">
-              <User className="w-4 h-4 text-primary" />
-              <p className="text-sm font-medium">Identity Shift</p>
+              <ArrowRight className="w-4 h-4 text-primary" />
+              <p className="text-sm font-medium">The Need Switch</p>
             </div>
             <p className="text-xs text-muted-foreground italic" data-testid="text-identity-quote">
               "{quotes.identity}"
             </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Visualize: Your body already knows this is handled. You function differently now.
+            </p>
           </div>
 
           <p className="text-base font-medium">
-            Who do you become when this is handled?
+            Who do you become? <span className="text-muted-foreground text-sm">(Pick one)</span>
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[200px] overflow-y-auto">
             {identityShifts.map((identity) => {
-              const isSelected = sessionData.identityShifts.includes(identity);
+              const isSelected = sessionData.identityShifts[0] === identity;
               return (
                 <button
                   key={identity}
-                  onClick={() => toggleArrayItem("identityShifts", identity)}
+                  onClick={() => selectIdentity(identity)}
                   className={`p-3.5 rounded-xl text-sm text-left transition-all duration-200 flex items-center gap-2.5 border ${
                     isSelected
                       ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
@@ -468,7 +494,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                   }`}
                   data-testid={`button-identity-${identity.replace(/\s+/g, '-').toLowerCase()}`}
                 >
-                  <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-all ${
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
                     isSelected 
                       ? "bg-primary-foreground/20" 
                       : "bg-muted border border-border"
@@ -484,21 +510,20 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
           <div className="space-y-2">
             <Label className="text-sm font-medium flex items-center gap-2">
               <Plus className="w-3 h-3" />
-              Add your own identity
+              Or write your own
             </Label>
             <Input
               value={sessionData.identityShiftsCustom}
-              onChange={(e) => updateSession({ identityShiftsCustom: e.target.value })}
+              onChange={(e) => {
+                updateSession({ 
+                  identityShiftsCustom: e.target.value,
+                  identityShifts: [] // Clear preset selection when typing custom
+                });
+              }}
               placeholder="e.g., Fearless adventurer, Loving parent..."
               className="h-11 rounded-xl"
               data-testid="input-identity-custom"
             />
-          </div>
-
-          <div className="p-4 border border-border rounded-xl bg-card/50 text-center">
-            <p className="text-sm font-medium">
-              This is not extra. This is who you are meant to function as.
-            </p>
           </div>
 
           <Button
