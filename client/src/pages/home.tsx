@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "@/lib/theme";
 import { type SessionLog, type StreakData, type SessionData, type Manifestation } from "@shared/schema";
-import { Flame, Sparkles, Moon, Sun, Play, BookMarked, Zap, Target, TrendingUp, ArrowRight } from "lucide-react";
+import { Flame, Plus, Moon, Sun, Play, BookMarked, Zap, Target, TrendingUp, ArrowRight, Sparkles } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface HomeProps {
@@ -13,7 +13,7 @@ interface HomeProps {
 }
 
 export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
-  const { mode, setMode, theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   const { data: streak, isLoading: streakLoading } = useQuery<StreakData>({
     queryKey: ["/api/streak"],
@@ -23,7 +23,7 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
     queryKey: ["/api/manifestations"],
   });
 
-  const { data: sessionHistory, isLoading: historyLoading } = useQuery<SessionLog[]>({
+  const { data: sessionHistory } = useQuery<SessionLog[]>({
     queryKey: ["/api/session-history"],
   });
 
@@ -42,25 +42,14 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
   };
 
   const savedManifestations = manifestations?.filter(m => m.sessionSnapshot) || [];
+  const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
 
   return (
     <div className="min-h-screen pb-8 bg-background">
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg px-4 py-3 border-b border-border/50">
         <div className="max-w-md mx-auto flex items-center justify-between gap-2">
-          <h1 className="text-xl font-semibold">Manifestation Coach</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Manifest</h1>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMode(mode === "Morning" ? "Bedtime" : "Morning")}
-              data-testid="button-toggle-mode"
-            >
-              {mode === "Bedtime" ? (
-                <Moon className="w-5 h-5" />
-              ) : (
-                <Sun className="w-5 h-5" />
-              )}
-            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -78,80 +67,48 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
       </header>
 
       <main className="px-4 py-6">
-        <div className="max-w-md mx-auto space-y-6">
-          <div className={`relative overflow-hidden rounded-3xl ${
-            mode === "Bedtime" 
-              ? "bg-gradient-to-br from-slate-800 to-slate-900" 
-              : "bg-gradient-to-br from-primary to-primary/80"
-          }`}>
-            <div className="absolute inset-0 opacity-10">
-              <div className="absolute top-4 right-4 w-32 h-32 rounded-full bg-white/20 blur-2xl" />
-              <div className="absolute bottom-4 left-4 w-24 h-24 rounded-full bg-white/10 blur-xl" />
+        <div className="max-w-md mx-auto space-y-8">
+          <div className="space-y-2">
+            <p className="text-muted-foreground text-sm">{greeting}</p>
+            <h2 className="text-2xl font-semibold tracking-tight">What will you create today?</h2>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="p-4 rounded-2xl bg-muted/50 text-center">
+              <div className="flex items-center justify-center gap-1 mb-1">
+                <Flame className="w-4 h-4 text-amber-500" />
+                {streakLoading ? (
+                  <Skeleton className="h-7 w-8" />
+                ) : (
+                  <span className="text-2xl font-bold" data-testid="text-streak">
+                    {streak?.currentStreak || 0}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">Day Streak</p>
             </div>
-            
-            <div className="relative p-6 text-white">
-              <div className="flex items-center gap-2 mb-4">
-                {mode === "Bedtime" ? (
-                  <Moon className="w-5 h-5 opacity-80" />
-                ) : (
-                  <Sparkles className="w-5 h-5 opacity-80" />
-                )}
-                <span className="text-sm opacity-80 uppercase tracking-wide font-medium">
-                  {mode === "Bedtime" ? "Evening Practice" : "Daily Practice"}
-                </span>
-              </div>
-
-              <div className="flex items-end justify-between gap-4 mb-6">
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <Flame className="w-6 h-6 text-amber-300" />
-                    {streakLoading ? (
-                      <Skeleton className="h-12 w-16 bg-white/20" />
-                    ) : (
-                      <span className="text-5xl font-bold" data-testid="text-streak">
-                        {streak?.currentStreak || 0}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm opacity-80 mt-1">Day Streak</p>
-                </div>
-                
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <p className="text-2xl font-bold" data-testid="text-total-sessions">
-                      {streak?.totalSessions || 0}
-                    </p>
-                    <p className="text-xs opacity-70">Sessions</p>
-                  </div>
-                  <div className="w-px h-10 bg-white/20" />
-                  <div className="text-right">
-                    <p className="text-2xl font-bold" data-testid="text-longest-streak">
-                      {streak?.longestStreak || 0}
-                    </p>
-                    <p className="text-xs opacity-70">Best</p>
-                  </div>
-                </div>
-              </div>
-
-              <Button
-                className="w-full h-14 text-base font-semibold rounded-2xl bg-white text-primary hover:bg-white/90"
-                onClick={() => onStartSession()}
-                data-testid="button-start-session"
-              >
-                {mode === "Bedtime" ? (
-                  <>
-                    <Moon className="w-5 h-5 mr-2" />
-                    Begin Evening Practice
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-5 h-5 mr-2" />
-                    Start New Session
-                  </>
-                )}
-              </Button>
+            <div className="p-4 rounded-2xl bg-muted/50 text-center">
+              <p className="text-2xl font-bold" data-testid="text-total-sessions">
+                {streak?.totalSessions || 0}
+              </p>
+              <p className="text-xs text-muted-foreground">Sessions</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-muted/50 text-center">
+              <p className="text-2xl font-bold" data-testid="text-longest-streak">
+                {streak?.longestStreak || 0}
+              </p>
+              <p className="text-xs text-muted-foreground">Best Streak</p>
             </div>
           </div>
+
+          <Button
+            className="w-full h-14 text-base font-medium rounded-2xl"
+            onClick={() => onStartSession()}
+            data-testid="button-start-session"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            New Session
+          </Button>
 
           {savedManifestations.length > 0 && (
             <div className="space-y-4">
@@ -280,18 +237,6 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          {mode === "Bedtime" && (
-            <div className="p-4 bg-slate-500/10 dark:bg-slate-800/30 rounded-xl border border-slate-500/20">
-              <div className="flex items-center gap-2 mb-1">
-                <Moon className="w-4 h-4 text-slate-400" />
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Bedtime Mode</p>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Slower transitions and a gentler experience for evening practice.
-              </p>
             </div>
           )}
         </div>
