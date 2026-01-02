@@ -150,26 +150,30 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     const hasPeace = title.includes("peace") || title.includes("stress") || title.includes("calm");
     const hasForgiveness = title.includes("forgiv") || title.includes("letting go") || title.includes("release");
     
-    // Build the final statement based on context and identity
-    const stateWords = `${adjectives[0]} and ${adjectives[1]}`;
+    // Build the final statement - manifestation goal FIRST, then experiences
+    const experiencePhrase = `${adjectives[0]} and ${adjectives[1]}`;
+    
+    // Get the core manifestation from the title
+    const manifestGoal = sessionData.title;
     
     if (identityPhrase) {
-      // Identity-focused statement
-      return `I am ${stateWords}. I show up as ${identityPhrase}.`;
+      // Identity-focused: goal first, then identity, then experience
+      return `${manifestGoal} is mine. I am ${identityPhrase}, feeling ${experiencePhrase}.`;
     } else if (hasAbundance) {
-      return `I am ${stateWords}, open to receiving abundance with ease.`;
+      return `Abundance flows to me easily. I am ${experiencePhrase} and open to receiving.`;
     } else if (hasRelationship) {
-      return `I am ${stateWords}, open to giving and receiving love.`;
+      return `Deep love is mine. I am ${experiencePhrase} and open to connection.`;
     } else if (hasHealth) {
-      return `My body is ${stateWords} and naturally healing.`;
+      return `My body is healed and whole. I feel ${experiencePhrase} and alive.`;
     } else if (hasConfidence) {
-      return `I am ${stateWords}, confident and secure in who I am.`;
+      return `I am confident in who I am. I feel ${experiencePhrase} and secure.`;
     } else if (hasPeace) {
-      return `I am ${stateWords}, at peace with myself and life.`;
+      return `Peace is my natural state. I am ${experiencePhrase} and at ease.`;
     } else if (hasForgiveness) {
-      return `I am ${stateWords}, free from the past and at peace.`;
+      return `I have let go completely. I am ${experiencePhrase} and free.`;
     } else {
-      return `I am ${stateWords} and at peace.`;
+      // Generic: use the title directly
+      return `${manifestGoal} is already mine. I am ${experiencePhrase} and at peace.`;
     }
   };
 
