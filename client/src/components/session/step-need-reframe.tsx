@@ -150,10 +150,10 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               <Brain className="w-4 h-4 text-primary" />
-              <p className="text-sm font-medium">Cognitive Shift</p>
+              <p className="text-sm font-medium">The Switch</p>
             </div>
-            <p className="text-xs text-muted-foreground italic" data-testid="text-problem-quote">
-              "{quotes.problem}"
+            <p className="text-xs text-muted-foreground">
+              You're shifting from <span className="font-semibold text-foreground">wanting</span> "{sessionData.title}" to <span className="font-semibold text-foreground">needing</span> it. Select which struggles would end.
             </p>
           </div>
 
@@ -161,7 +161,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             What problems would stop existing?
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-2.5 max-h-[240px] overflow-y-auto">
             {problemDisappearsOptions.map((option) => {
               const isSelected = sessionData.problemDisappears.includes(option);
               return (
@@ -201,6 +201,10 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               data-testid="input-problem-custom"
             />
           </div>
+
+          <p className="text-center text-sm text-muted-foreground italic py-2" data-testid="text-problem-quote">
+            "{quotes.problem}"
+          </p>
 
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
