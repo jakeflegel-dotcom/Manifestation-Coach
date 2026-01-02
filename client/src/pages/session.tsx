@@ -47,6 +47,15 @@ export default function Session() {
     },
   });
 
+  const incrementPracticeMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("POST", `/api/manifestations/${id}/practice`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/manifestations"] });
+    },
+  });
+
   const createSessionLogMutation = useMutation({
     mutationFn: async (data: InsertSessionLog) => {
       return apiRequest("POST", "/api/sessions", data);
@@ -59,39 +68,47 @@ export default function Session() {
     },
   });
 
-  const handleComplete = async () => {
+  const handleComplete = async (saveToLibrary: boolean) => {
     setIsSubmitting(true);
 
     try {
       let manifestationId = sessionData.manifestationId;
 
-      if (!manifestationId) {
-        const newManifestation = await createManifestationMutation.mutateAsync({
-          title: sessionData.title,
-          category: sessionData.category,
-          needWant: sessionData.needWant,
-          timeHorizon: sessionData.timeHorizon,
-          sceneText: sessionData.sceneText || null,
-          feelingTags: sessionData.feelingTags,
-          feelingNote: sessionData.feelingNote || null,
-          anchorPhrase: sessionData.anchorPhrase,
-          status: "Active",
-        });
-        manifestationId = newManifestation.id;
-      } else {
-        await updateManifestationMutation.mutateAsync({
-          id: manifestationId,
-          data: {
+      if (saveToLibrary) {
+        if (!manifestationId) {
+          const newManifestation = await createManifestationMutation.mutateAsync({
+            title: sessionData.title,
+            category: sessionData.category,
+            needWant: sessionData.needWant,
+            timeHorizon: sessionData.timeHorizon,
             sceneText: sessionData.sceneText || null,
             feelingTags: sessionData.feelingTags,
             feelingNote: sessionData.feelingNote || null,
             anchorPhrase: sessionData.anchorPhrase,
-          },
-        });
+            status: "Active",
+            sessionSnapshot: JSON.stringify(sessionData),
+          });
+          manifestationId = newManifestation.id;
+        } else {
+          await updateManifestationMutation.mutateAsync({
+            id: manifestationId,
+            data: {
+              sceneText: sessionData.sceneText || null,
+              feelingTags: sessionData.feelingTags,
+              feelingNote: sessionData.feelingNote || null,
+              anchorPhrase: sessionData.anchorPhrase,
+              sessionSnapshot: JSON.stringify(sessionData),
+            },
+          });
+        }
+      }
+
+      if (manifestationId) {
+        await incrementPracticeMutation.mutateAsync(manifestationId);
       }
 
       await createSessionLogMutation.mutateAsync({
-        manifestationId,
+        manifestationId: manifestationId || "unsaved",
         durationSeconds: sessionData.timerDuration,
         confidenceScore: sessionData.confidenceScore,
         bodyCuesNote: sessionData.bodyCuesNote || null,
@@ -103,7 +120,9 @@ export default function Session() {
 
       toast({
         title: "Session complete",
-        description: "Your manifestation practice has been recorded.",
+        description: saveToLibrary 
+          ? "Your manifestation has been saved to your library." 
+          : "Your practice has been recorded.",
       });
 
       endSession();

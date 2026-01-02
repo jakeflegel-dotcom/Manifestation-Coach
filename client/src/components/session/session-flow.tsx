@@ -10,7 +10,7 @@ import { StepReview } from "./step-review";
 import { StepExercise } from "./step-exercise";
 
 interface SessionFlowProps {
-  onComplete: () => void;
+  onComplete: (saveToLibrary: boolean) => void;
   onExit: () => void;
   isSubmitting: boolean;
 }

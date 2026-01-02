@@ -1,28 +1,35 @@
+import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, BookmarkPlus } from "lucide-react";
 
 interface StepReleaseProps {
   onBack: () => void;
-  onComplete: () => void;
+  onComplete: (saveToLibrary: boolean) => void;
   onExit: () => void;
   isSubmitting: boolean;
 }
 
 export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepReleaseProps) {
-  const { sessionData, updateSession } = useSession();
+  const { sessionData, updateSession, sessionMode } = useSession();
+  const [saveToLibrary, setSaveToLibrary] = useState(true);
+
+  const handleComplete = () => {
+    onComplete(saveToLibrary);
+  };
 
   return (
     <SessionLayout
-      currentStep={7}
-      totalSteps={7}
+      currentStep={sessionMode === 'review' ? 4 : 7}
+      totalSteps={sessionMode === 'review' ? 4 : 7}
       title="Let It Be"
       prompt="Mark it as done and release it. Trust that it's on its way."
       onBack={onBack}
-      onNext={onComplete}
+      onNext={handleComplete}
       onExit={onExit}
       nextLabel={isSubmitting ? "Saving..." : "Done"}
       nextDisabled={isSubmitting}
@@ -79,6 +86,23 @@ export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepRe
             </div>
           </div>
         </div>
+
+        {sessionMode === 'create' && (
+          <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-card/50">
+            <div className="flex items-center gap-3">
+              <BookmarkPlus className="w-5 h-5 text-primary" />
+              <div>
+                <p className="text-sm font-medium">Save to Library</p>
+                <p className="text-xs text-muted-foreground">Practice this manifestation again</p>
+              </div>
+            </div>
+            <Switch
+              checked={saveToLibrary}
+              onCheckedChange={setSaveToLibrary}
+              data-testid="switch-save-library"
+            />
+          </div>
+        )}
 
         <div className="p-4 border border-border rounded-xl bg-card/50">
           <p className="text-sm text-muted-foreground text-center italic">
