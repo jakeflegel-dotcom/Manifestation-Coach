@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type AnalyticsData } from "@shared/schema";
-import { Calendar, TrendingUp, Heart, BarChart3 } from "lucide-react";
+import { Calendar, TrendingUp, Heart, BarChart3, Target, Lightbulb } from "lucide-react";
 
 export default function Analytics() {
   const { data: analytics, isLoading } = useQuery<AnalyticsData>({
@@ -23,6 +23,14 @@ export default function Analytics() {
     : [];
 
   const maxEmotionCount = topEmotions.length > 0 ? topEmotions[0][1] : 1;
+
+  const topCategories = analytics?.categoryFocus
+    ? Object.entries(analytics.categoryFocus)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+    : [];
+
+  const maxCategoryCount = topCategories.length > 0 ? topCategories[0][1] : 1;
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -160,6 +168,70 @@ export default function Analytics() {
               )}
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Target className="w-4 h-4 text-primary" />
+                Focus Areas
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-8 w-full" />
+                  <Skeleton className="h-8 w-full" />
+                </div>
+              ) : topCategories.length > 0 ? (
+                <div className="space-y-3">
+                  {topCategories.map(([category, count]) => (
+                    <div key={category} className="space-y-1">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-medium">{category}</span>
+                        <span className="text-muted-foreground">{count} sessions</span>
+                      </div>
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-accent rounded-full transition-all"
+                          style={{
+                            width: `${(count / maxCategoryCount) * 100}%`,
+                          }}
+                          data-testid={`bar-category-${category.toLowerCase().replace(/\//g, '-')}`}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  Complete some sessions to see your focus areas
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {analytics?.tendencies && analytics.tendencies.length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Lightbulb className="w-4 h-4 text-primary" />
+                  Your Tendencies
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {analytics.tendencies.map((tendency, index) => (
+                    <div key={index} className="p-3 rounded-lg bg-muted/50">
+                      <p className="font-medium text-sm">{tendency.label}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {tendency.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardContent className="p-4 text-center">

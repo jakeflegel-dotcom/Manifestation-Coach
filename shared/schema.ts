@@ -329,4 +329,6 @@ export interface AnalyticsData {
   totalSessions: number;
   emotionFrequency: Record<string, number>;
   monthlyPractice: { day: number; practiced: boolean }[];
+  categoryFocus: Record<string, number>;
+  tendencies: { label: string; description: string }[];
 }

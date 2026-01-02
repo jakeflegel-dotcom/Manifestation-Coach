@@ -12,14 +12,6 @@ interface HomeProps {
   onRepeatSession: (sessionData: SessionData) => void;
 }
 
-const inspiringQuotes = [
-  "What you think, you become.",
-  "Your thoughts shape your reality.",
-  "Feel it real, and it is.",
-  "The universe responds to certainty.",
-  "You are the creator of your experience.",
-];
-
 export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
   const { mode, setMode, theme, toggleTheme } = useTheme();
 
@@ -50,7 +42,6 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
   };
 
   const savedManifestations = manifestations?.filter(m => m.sessionSnapshot) || [];
-  const todayQuote = inspiringQuotes[new Date().getDate() % inspiringQuotes.length];
 
   return (
     <div className="min-h-screen pb-8 bg-background">
@@ -109,10 +100,6 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
                   {mode === "Bedtime" ? "Evening Practice" : "Daily Practice"}
                 </span>
               </div>
-
-              <p className="font-serif text-xl italic leading-relaxed mb-6 opacity-95" data-testid="text-quote">
-                "{todayQuote}"
-              </p>
 
               <div className="flex items-end justify-between gap-4 mb-6">
                 <div>

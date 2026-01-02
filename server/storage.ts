@@ -232,11 +232,16 @@ export class DatabaseStorage implements IStorage {
     }));
 
     const emotionFrequency: Record<string, number> = {};
+    const categoryFocus: Record<string, number> = {};
+    
     for (const log of logs) {
       if (log.emotionsUsed) {
         for (const emotion of log.emotionsUsed) {
           emotionFrequency[emotion] = (emotionFrequency[emotion] || 0) + 1;
         }
+      }
+      if (log.manifestationCategory) {
+        categoryFocus[log.manifestationCategory] = (categoryFocus[log.manifestationCategory] || 0) + 1;
       }
     }
 
@@ -248,12 +253,70 @@ export class DatabaseStorage implements IStorage {
         ? confidenceScores.reduce((a, b) => a + b, 0) / confidenceScores.length
         : 0;
 
+    const tendencies: { label: string; description: string }[] = [];
+    
+    const sortedEmotions = Object.entries(emotionFrequency)
+      .sort(([, a], [, b]) => b - a);
+    
+    const stressRelated = ["Anxiety", "Stress", "Worry", "Fear", "Overwhelm", "Tension"];
+    const peacefulEmotions = ["Peace", "Calm", "Serenity", "Relaxation", "Contentment"];
+    const abundanceEmotions = ["Gratitude", "Abundance", "Joy", "Freedom", "Confidence"];
+    
+    let stressCount = 0;
+    let peaceCount = 0;
+    let abundanceCount = 0;
+    
+    for (const [emotion, count] of Object.entries(emotionFrequency)) {
+      if (stressRelated.some(s => emotion.toLowerCase().includes(s.toLowerCase()))) {
+        stressCount += count;
+      }
+      if (peacefulEmotions.some(p => emotion.toLowerCase().includes(p.toLowerCase()))) {
+        peaceCount += count;
+      }
+      if (abundanceEmotions.some(a => emotion.toLowerCase().includes(a.toLowerCase()))) {
+        abundanceCount += count;
+      }
+    }
+    
+    const totalEmotionInstances = Object.values(emotionFrequency).reduce((a, b) => a + b, 0);
+    
+    if (totalEmotionInstances > 0) {
+      if (stressCount > totalEmotionInstances * 0.2) {
+        tendencies.push({
+          label: "Processing Stress",
+          description: "You're actively working through stress-related emotions. Keep practicing to find more calm."
+        });
+      }
+      if (peaceCount > totalEmotionInstances * 0.3) {
+        tendencies.push({
+          label: "Cultivating Peace",
+          description: "You frequently connect with peaceful, calm states. This is a powerful foundation."
+        });
+      }
+      if (abundanceCount > totalEmotionInstances * 0.3) {
+        tendencies.push({
+          label: "Abundance Mindset",
+          description: "You often tap into feelings of gratitude and abundance. This attracts more of the same."
+        });
+      }
+    }
+    
+    const topCategory = Object.entries(categoryFocus).sort(([, a], [, b]) => b - a)[0];
+    if (topCategory && logs.length >= 3) {
+      tendencies.push({
+        label: `Focused on ${topCategory[0]}`,
+        description: `Your primary area of focus has been ${topCategory[0].toLowerCase()} with ${topCategory[1]} sessions.`
+      });
+    }
+
     return {
       daysThisMonth: practicedDays.size,
       averageConfidence,
       totalSessions: logs.length,
       emotionFrequency,
       monthlyPractice,
+      categoryFocus,
+      tendencies,
     };
   }
 
