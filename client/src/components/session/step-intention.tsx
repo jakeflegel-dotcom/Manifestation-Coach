@@ -433,6 +433,29 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
           </Button>
         </div>
 
+        <button
+          onClick={handleCustomMode}
+          className="w-full p-4 border-2 border-primary/50 rounded-xl bg-primary/5 flex items-center gap-3 transition-all hover-elevate"
+          data-testid="button-write-custom"
+        >
+          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+            <Pencil className="w-5 h-5 text-primary" />
+          </div>
+          <div className="text-left">
+            <p className="font-medium text-foreground">Write Your Own</p>
+            <p className="text-sm text-muted-foreground">Your words carry the most power</p>
+          </div>
+        </button>
+
+        <div className="relative my-2">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
+          </div>
+        </div>
+
         <div className="grid gap-2">
           {displayedIdeas.map((idea, i) => {
             const isSelected = sessionData.title === idea;
@@ -452,15 +475,6 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
             );
           })}
         </div>
-
-        <button
-          onClick={handleCustomMode}
-          className="w-full flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-border hover-elevate"
-          data-testid="button-write-custom"
-        >
-          <Pencil className="w-4 h-4 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">Write my own instead</span>
-        </button>
 
         {sessionData.title && (
           <div className="pt-2 space-y-4">

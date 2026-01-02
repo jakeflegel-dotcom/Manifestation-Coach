@@ -2,7 +2,9 @@ import { useState, useMemo, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, PenLine } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 interface StepStatementProps {
   onBack: () => void;
@@ -53,18 +55,20 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(findExistingIndex);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [customStatement, setCustomStatement] = useState("");
 
   useEffect(() => {
     if (sessionData.manifestationStatement) {
       const idx = statementOptions.findIndex(s => s === sessionData.manifestationStatement);
       if (idx >= 0 && selectedIndex === null) {
         setSelectedIndex(idx);
+      } else if (idx < 0 && sessionData.manifestationStatement && selectedIndex === null) {
+        setCustomStatement(sessionData.manifestationStatement);
+        setSelectedIndex(-1);
       }
-    } else if (selectedIndex === null && statementOptions.length > 0) {
-      setSelectedIndex(0);
-      updateSession({ manifestationStatement: statementOptions[0] });
     }
-  }, [sessionData.manifestationStatement, statementOptions, selectedIndex, updateSession]);
+  }, [sessionData.manifestationStatement, statementOptions, selectedIndex]);
 
   const handleSelect = (index: number) => {
     setSelectedIndex(index);
@@ -72,13 +76,32 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
     setShowConfirmation(true);
   };
 
+  const handleCustomSelect = () => {
+    setShowCustomInput(true);
+  };
+
+  const handleCustomConfirm = () => {
+    if (customStatement.trim()) {
+      let statement = customStatement.trim();
+      if (!statement.endsWith('.')) statement += '.';
+      updateSession({ manifestationStatement: statement });
+      setSelectedIndex(-1);
+      setShowCustomInput(false);
+      setShowConfirmation(true);
+    }
+  };
+
   const handleConfirmTap = () => {
     onNext();
   };
 
-  const canContinue = selectedIndex !== null;
+  const canContinue = selectedIndex !== null || customStatement.trim().length > 0;
 
-  if (showConfirmation && selectedIndex !== null) {
+  const displayStatement = selectedIndex === -1 
+    ? customStatement 
+    : (selectedIndex !== null ? statementOptions[selectedIndex] : "");
+
+  if (showConfirmation && (selectedIndex !== null || customStatement.trim())) {
     return (
       <SessionLayout
         currentStep={5}
@@ -101,7 +124,7 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
           
           <div className="p-6 border-2 border-primary/30 rounded-xl bg-primary/5 mb-8 max-w-sm">
             <p className="text-xl font-medium leading-relaxed text-foreground">
-              "{statementOptions[selectedIndex]}"
+              "{displayStatement}"
             </p>
           </div>
           
@@ -126,6 +149,51 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
     );
   }
 
+  if (showCustomInput) {
+    return (
+      <SessionLayout
+        currentStep={5}
+        totalSteps={8}
+        title="Write Your Truth"
+        prompt="Speak your manifestation in present tense, as if it's already real."
+        onBack={() => setShowCustomInput(false)}
+        onNext={handleCustomConfirm}
+        onExit={onExit}
+        nextDisabled={!customStatement.trim()}
+        hideNext={true}
+      >
+        <div className="space-y-6">
+          <div className="p-4 border border-border rounded-xl bg-card/50">
+            <p className="text-sm text-muted-foreground mb-2">
+              Write it as though you're already living it:
+            </p>
+            <p className="text-xs text-muted-foreground italic">
+              "I am..." / "I have..." / "I experience..."
+            </p>
+          </div>
+          
+          <Textarea
+            value={customStatement}
+            onChange={(e) => setCustomStatement(e.target.value)}
+            placeholder="I am grateful that..."
+            className="min-h-[120px] text-lg"
+            data-testid="input-custom-statement"
+          />
+          
+          <Button
+            onClick={handleCustomConfirm}
+            disabled={!customStatement.trim()}
+            className="w-full py-6"
+            size="lg"
+            data-testid="button-confirm-custom"
+          >
+            This is My Truth
+          </Button>
+        </div>
+      </SessionLayout>
+    );
+  }
+
   return (
     <SessionLayout
       currentStep={5}
@@ -138,9 +206,32 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
       nextDisabled={!canContinue}
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground text-center mb-6">
-          Based on what you're experiencing now, choose the statement that resonates:
-        </p>
+        <Card
+          className="cursor-pointer transition-all border-2 border-primary/50 bg-primary/5 hover-elevate"
+          onClick={handleCustomSelect}
+          data-testid="card-statement-custom"
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                <PenLine className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-medium text-foreground">Write Your Own</p>
+                <p className="text-sm text-muted-foreground">Your words carry the most power</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
+          </div>
+        </div>
         
         {statementOptions.map((statement, index) => (
           <Card
@@ -169,12 +260,6 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
             </CardContent>
           </Card>
         ))}
-
-        <div className="p-4 border border-border rounded-xl bg-card/50 mt-6">
-          <p className="text-sm text-muted-foreground text-center italic">
-            Choose the statement that creates the strongest feeling of it already being true.
-          </p>
-        </div>
       </div>
     </SessionLayout>
   );
