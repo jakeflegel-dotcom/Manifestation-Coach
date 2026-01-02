@@ -8,8 +8,12 @@ export const categories = [
   "Health",
   "Relationships",
   "Career",
-  "Skill",
-  "Other"
+  "Confidence",
+  "Inner Peace",
+  "Purpose",
+  "Creativity",
+  "Abundance",
+  "Freedom"
 ] as const;
 
 export type Category = typeof categories[number];
@@ -274,7 +278,7 @@ export interface SessionData {
 
 export const defaultSessionData: SessionData = {
   title: "",
-  category: "Other",
+  category: "Abundance",
   needWant: "want",
   timeHorizon: "Weeks",
   sceneText: "",

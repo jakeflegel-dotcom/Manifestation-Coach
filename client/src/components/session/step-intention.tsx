@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
 import { categories, timeHorizons, type Category, type TimeHorizon } from "@shared/schema";
-import { ArrowLeft, Pencil, RefreshCw, DollarSign, Heart, Users, Briefcase, Zap, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, Pencil, RefreshCw, DollarSign, Heart, Users, Briefcase, Shield, Leaf, Target, Palette, Sparkles, Bird, Check } from "lucide-react";
 
 // All manifestation ideas organized by category
 const manifestationIdeas: Record<string, string[]> = {
@@ -21,6 +21,11 @@ const manifestationIdeas: Record<string, string[]> = {
     "Salary increase or raise",
     "Financial security and freedom",
     "Attracting money effortlessly",
+    "Abundance consciousness",
+    "Wealthy mindset and habits",
+    "Prosperity in all areas",
+    "Money flowing to me easily",
+    "Financial independence",
   ],
   "Health": [
     "Perfect health and vitality",
@@ -33,6 +38,11 @@ const manifestationIdeas: Record<string, string[]> = {
     "Healing chronic pain",
     "Boundless energy every day",
     "Optimal mental clarity",
+    "Radiant physical wellness",
+    "Deep restorative rest",
+    "Vibrant immune system",
+    "Body in perfect harmony",
+    "Natural healing activation",
   ],
   "Relationships": [
     "Loving and supportive relationship",
@@ -45,6 +55,11 @@ const manifestationIdeas: Record<string, string[]> = {
     "Magnetic social presence",
     "Forgiveness and letting go",
     "Attracting my ideal partner",
+    "Deeper intimacy and trust",
+    "Attracting like-minded people",
+    "Healing family relationships",
+    "Building a supportive community",
+    "Unconditional love in my life",
   ],
   "Career": [
     "Dream career opportunity",
@@ -57,30 +72,113 @@ const manifestationIdeas: Record<string, string[]> = {
     "Perfect mentor appearing",
     "Landing my dream job",
     "Becoming an industry leader",
+    "Creative freedom in my work",
+    "Meaningful work that fulfills me",
+    "Building my personal brand",
+    "Collaborating with inspiring people",
+    "Creating lasting impact through work",
   ],
-  "Skill": [
-    "Confident public speaking",
-    "Mastering a new language",
-    "Creative breakthrough",
-    "Magnetic charisma and presence",
-    "Completing my creative project",
-    "Radiant confidence in social situations",
-    "Mastering a musical instrument",
-    "Becoming an excellent writer",
-    "Athletic performance breakthrough",
-    "Technical expertise mastery",
+  "Confidence": [
+    "Unshakeable self-confidence",
+    "Fearless authentic expression",
+    "Speaking my truth with ease",
+    "Comfortable in my own skin",
+    "Radiant self-assurance",
+    "Boldly pursuing my dreams",
+    "Standing tall in any situation",
+    "Trusting myself completely",
+    "Embracing my unique gifts",
+    "Confident decision making",
+    "Social ease and comfort",
+    "Magnetic personal presence",
+    "Overcoming self-doubt",
+    "Powerful sense of self-worth",
+    "Fearless in the face of challenge",
   ],
-  "Other": [
-    "Beautiful home in my dream location",
-    "Travel adventures around the world",
-    "Abundance mindset replacing scarcity",
-    "Breakthrough in spiritual growth",
+  "Inner Peace": [
+    "Deep inner calm always",
+    "Peace that transcends circumstances",
+    "Release of all worry",
+    "Living in the present moment",
+    "Serenity in daily life",
+    "Freedom from negative thoughts",
+    "Emotional balance and stability",
+    "Acceptance of what is",
+    "Letting go of control",
+    "Trusting the flow of life",
+    "Quiet confident stillness",
+    "Mental clarity and focus",
+    "Freedom from comparison",
+    "Inner sanctuary of peace",
+    "Contentment in every moment",
+  ],
+  "Purpose": [
     "Living my authentic purpose",
-    "Daily joy and fulfillment",
-    "Attracting synchronicities",
-    "Manifesting miracles",
-    "Complete life transformation",
-    "Living in alignment with my values",
+    "Clarity on my life mission",
+    "Aligning with my true calling",
+    "Making a meaningful difference",
+    "Discovering my unique gifts",
+    "Living with intention daily",
+    "Fulfilling my soul's purpose",
+    "Creating a legacy that matters",
+    "Serving others joyfully",
+    "Expressing my highest potential",
+    "Contributing to something greater",
+    "Finding meaning in everything",
+    "Waking up excited for life",
+    "Doing what I was born to do",
+    "Living in alignment with values",
+  ],
+  "Creativity": [
+    "Unlimited creative flow",
+    "Breakthrough artistic expression",
+    "Completing my creative project",
+    "Ideas flowing abundantly",
+    "Overcoming creative blocks",
+    "Mastering my craft",
+    "Sharing my art with the world",
+    "Creative confidence blossoming",
+    "Innovative thinking daily",
+    "Expressing my unique vision",
+    "Artistic recognition and success",
+    "Creating from joy not fear",
+    "Building something beautiful",
+    "Inspired action every day",
+    "Creative genius unleashed",
+  ],
+  "Abundance": [
+    "Abundance in all areas of life",
+    "Receiving with open arms",
+    "Gratitude consciousness",
+    "More than enough always",
+    "Generous and receiving generously",
+    "Life supporting me fully",
+    "Opportunities flowing to me",
+    "Everything working out perfectly",
+    "Universe conspiring in my favor",
+    "Blessings multiplying daily",
+    "Open to infinite possibilities",
+    "Attracting good fortune",
+    "Living an expansive life",
+    "Welcoming all good things",
+    "Prosperity consciousness",
+  ],
+  "Freedom": [
+    "Complete personal freedom",
+    "Financial independence",
+    "Freedom from limiting beliefs",
+    "Living life on my terms",
+    "Breaking free from the past",
+    "Location independence",
+    "Emotional freedom",
+    "Freedom to be myself",
+    "Liberation from fear",
+    "Sovereign and empowered",
+    "Free from others' expectations",
+    "Time freedom and flexibility",
+    "Freedom to create my reality",
+    "Unchained from old patterns",
+    "Living an unrestricted life",
   ],
 };
 
@@ -89,8 +187,12 @@ const categoryIcons: Record<string, typeof DollarSign> = {
   "Health": Heart,
   "Relationships": Users,
   "Career": Briefcase,
-  "Skill": Zap,
-  "Other": MoreHorizontal,
+  "Confidence": Shield,
+  "Inner Peace": Leaf,
+  "Purpose": Target,
+  "Creativity": Palette,
+  "Abundance": Sparkles,
+  "Freedom": Bird,
 };
 
 interface StepIntentionProps {
@@ -116,7 +218,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
   const handleCustomMode = () => {
     setSelectedCategory(null);
     setIsCustomMode(true);
-    updateSession({ title: "", category: "Other" });
+    updateSession({ title: "", category: "Abundance" });
   };
 
   const handleBack = () => {
@@ -155,7 +257,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
           
           <div className="grid grid-cols-2 gap-3">
             {categories.map((cat) => {
-              const Icon = categoryIcons[cat] || MoreHorizontal;
+              const Icon = categoryIcons[cat] || Sparkles;
               return (
                 <button
                   key={cat}
@@ -248,18 +350,28 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between py-3">
-            <Label htmlFor="need-want" className="text-sm font-medium">
-              This is a need (not just a want)
-            </Label>
-            <Switch
-              id="need-want"
-              checked={sessionData.needWant === "need"}
-              onCheckedChange={(checked) =>
-                updateSession({ needWant: checked ? "need" : "want" })
-              }
-              data-testid="switch-need-want"
-            />
+          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 space-y-3">
+            <p className="text-lg font-semibold text-center">
+              This is a NEED, not just a want
+            </p>
+            <p className="text-sm text-muted-foreground text-center">
+              Wants are nice to have. Needs activate your nervous system.
+            </p>
+            <Button
+              variant={sessionData.needWant === "need" ? "default" : "outline"}
+              className="w-full h-12 text-base gap-2"
+              onClick={() => updateSession({ needWant: sessionData.needWant === "need" ? "want" : "need" })}
+              data-testid="button-confirm-need"
+            >
+              {sessionData.needWant === "need" ? (
+                <>
+                  <Check className="w-5 h-5" />
+                  Yes, I NEED this
+                </>
+              ) : (
+                "Tap to confirm: I NEED this"
+              )}
+            </Button>
           </div>
 
           <div className="space-y-2">
@@ -352,18 +464,28 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
 
         {sessionData.title && (
           <div className="pt-2 space-y-4">
-            <div className="flex items-center justify-between py-3 border-t border-border">
-              <Label htmlFor="need-want-list" className="text-sm font-medium">
-                This is a need (not just a want)
-              </Label>
-              <Switch
-                id="need-want-list"
-                checked={sessionData.needWant === "need"}
-                onCheckedChange={(checked) =>
-                  updateSession({ needWant: checked ? "need" : "want" })
-                }
-                data-testid="switch-need-want"
-              />
+            <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 space-y-3">
+              <p className="text-lg font-semibold text-center">
+                This is a NEED, not just a want
+              </p>
+              <p className="text-sm text-muted-foreground text-center">
+                Wants are nice to have. Needs activate your nervous system.
+              </p>
+              <Button
+                variant={sessionData.needWant === "need" ? "default" : "outline"}
+                className="w-full h-12 text-base gap-2"
+                onClick={() => updateSession({ needWant: sessionData.needWant === "need" ? "want" : "need" })}
+                data-testid="button-confirm-need-list"
+              >
+                {sessionData.needWant === "need" ? (
+                  <>
+                    <Check className="w-5 h-5" />
+                    Yes, I NEED this
+                  </>
+                ) : (
+                  "Tap to confirm: I NEED this"
+                )}
+              </Button>
             </div>
 
             <div className="space-y-2">
