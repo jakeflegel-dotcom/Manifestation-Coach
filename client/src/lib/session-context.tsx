@@ -6,6 +6,7 @@ interface SessionContextType {
   updateSession: (updates: Partial<SessionData>) => void;
   resetSession: () => void;
   loadFromManifestation: (manifestation: Manifestation) => void;
+  loadFromSnapshot: (snapshot: SessionData) => void;
   currentStep: number;
   setCurrentStep: (step: number) => void;
   isInSession: boolean;
@@ -44,6 +45,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const loadFromSnapshot = (snapshot: SessionData) => {
+    setSessionData({
+      ...defaultSessionData,
+      ...snapshot,
+      manifestationId: undefined,
+    });
+  };
+
   const startSession = () => {
     setIsInSession(true);
     setCurrentStep(1);
@@ -62,6 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         updateSession,
         resetSession,
         loadFromManifestation,
+        loadFromSnapshot,
         currentStep,
         setCurrentStep,
         isInSession,

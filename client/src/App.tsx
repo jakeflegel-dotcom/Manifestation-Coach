@@ -12,16 +12,22 @@ import Analytics from "@/pages/analytics";
 import Settings from "@/pages/settings";
 import Session from "@/pages/session";
 import NotFound from "@/pages/not-found";
-import { type Manifestation } from "@shared/schema";
+import { type Manifestation, type SessionData } from "@shared/schema";
 
 function AppContent() {
   const [location, setLocation] = useLocation();
-  const { startSession, loadFromManifestation, isInSession } = useSession();
+  const { startSession, loadFromManifestation, loadFromSnapshot, isInSession } = useSession();
 
   const handleStartSession = (manifestation?: Manifestation) => {
     if (manifestation) {
       loadFromManifestation(manifestation);
     }
+    startSession();
+    setLocation("/session");
+  };
+
+  const handleRepeatSession = (sessionData: SessionData) => {
+    loadFromSnapshot(sessionData);
     startSession();
     setLocation("/session");
   };
@@ -32,7 +38,7 @@ function AppContent() {
     <div className="min-h-screen bg-background">
       <Switch>
         <Route path="/">
-          <Home onStartSession={handleStartSession} />
+          <Home onStartSession={() => handleStartSession()} onRepeatSession={handleRepeatSession} />
         </Route>
         <Route path="/library">
           <Library onPractice={handleStartSession} />

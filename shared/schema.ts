@@ -219,6 +219,9 @@ export const sessionLogs = pgTable("session_logs", {
   confidenceScore: integer("confidence_score"),
   bodyCuesNote: text("body_cues_note"),
   emotionsUsed: text("emotions_used").array(),
+  manifestationTitle: text("manifestation_title"),
+  manifestationCategory: text("manifestation_category"),
+  sessionSnapshot: text("session_snapshot"),
 });
 
 export const insertSessionLogSchema = createInsertSchema(sessionLogs).omit({

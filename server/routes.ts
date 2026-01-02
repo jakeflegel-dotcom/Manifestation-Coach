@@ -84,6 +84,17 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/session-history", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const sessions = await storage.getSessionHistory(limit);
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching session history:", error);
+      res.status(500).json({ error: "Failed to fetch session history" });
+    }
+  });
+
   app.post("/api/sessions", async (req, res) => {
     try {
       const parsed = insertSessionLogSchema.safeParse(req.body);

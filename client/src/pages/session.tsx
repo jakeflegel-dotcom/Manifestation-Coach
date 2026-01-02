@@ -53,6 +53,7 @@ export default function Session() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/session-history"] });
       queryClient.invalidateQueries({ queryKey: ["/api/streak"] });
       queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
     },
@@ -95,6 +96,9 @@ export default function Session() {
         confidenceScore: sessionData.confidenceScore,
         bodyCuesNote: sessionData.bodyCuesNote || null,
         emotionsUsed: sessionData.feelingTags,
+        manifestationTitle: sessionData.title,
+        manifestationCategory: sessionData.category,
+        sessionSnapshot: JSON.stringify(sessionData),
       });
 
       toast({

@@ -24,6 +24,7 @@ export interface IStorage {
   deleteManifestation(id: string): Promise<boolean>;
 
   getSessionLogs(manifestationId?: string): Promise<SessionLog[]>;
+  getSessionHistory(limit?: number): Promise<SessionLog[]>;
   createSessionLog(data: InsertSessionLog): Promise<SessionLog>;
 
   getSettings(): Promise<Settings>;
@@ -91,6 +92,14 @@ export class DatabaseStorage implements IStorage {
       .values({ ...data, id })
       .returning();
     return sessionLog;
+  }
+
+  async getSessionHistory(limit: number = 10): Promise<SessionLog[]> {
+    return db
+      .select()
+      .from(sessionLogs)
+      .orderBy(desc(sessionLogs.dateTime))
+      .limit(limit);
   }
 
   async getSettings(): Promise<Settings> {

@@ -1,29 +1,41 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ManifestationCard } from "@/components/manifestation-card";
 import { useTheme } from "@/lib/theme";
-import { type Manifestation, type StreakData } from "@shared/schema";
-import { Flame, Sparkles, Moon, Sun, Plus } from "lucide-react";
+import { type SessionLog, type StreakData, type SessionData } from "@shared/schema";
+import { Flame, Sparkles, Moon, Sun, Plus, RotateCcw, Calendar } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
 interface HomeProps {
-  onStartSession: (manifestation?: Manifestation) => void;
+  onStartSession: () => void;
+  onRepeatSession: (sessionData: SessionData) => void;
 }
 
-export default function Home({ onStartSession }: HomeProps) {
+export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
   const { mode, setMode, theme, toggleTheme } = useTheme();
 
   const { data: streak, isLoading: streakLoading } = useQuery<StreakData>({
     queryKey: ["/api/streak"],
   });
 
-  const { data: manifestations, isLoading: manifestationsLoading } = useQuery<Manifestation[]>({
-    queryKey: ["/api/manifestations"],
+  const { data: sessionHistory, isLoading: historyLoading } = useQuery<SessionLog[]>({
+    queryKey: ["/api/session-history"],
   });
 
-  const activeManifestations = manifestations?.filter((m) => m.status === "Active") || [];
+  const handleRepeat = (session: SessionLog) => {
+    if (session.sessionSnapshot) {
+      try {
+        const snapshot = JSON.parse(session.sessionSnapshot) as SessionData;
+        onRepeatSession(snapshot);
+      } catch {
+        onStartSession();
+      }
+    } else {
+      onStartSession();
+    }
+  };
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -130,7 +142,7 @@ export default function Home({ onStartSession }: HomeProps) {
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-medium">Quick Pick</h2>
+              <h2 className="text-lg font-medium">Past Sessions</h2>
               <Link href="/library">
                 <Button variant="ghost" size="sm" data-testid="link-view-all">
                   View all
@@ -138,19 +150,66 @@ export default function Home({ onStartSession }: HomeProps) {
               </Link>
             </div>
 
-            {manifestationsLoading ? (
+            {historyLoading ? (
               <div className="space-y-2">
-                <Skeleton className="h-16 w-full rounded-xl" />
-                <Skeleton className="h-16 w-full rounded-xl" />
+                <Skeleton className="h-20 w-full rounded-xl" />
+                <Skeleton className="h-20 w-full rounded-xl" />
               </div>
-            ) : activeManifestations.length > 0 ? (
+            ) : sessionHistory && sessionHistory.length > 0 ? (
               <div className="space-y-2">
-                {activeManifestations.slice(0, 3).map((m) => (
-                  <ManifestationCard
-                    key={m.id}
-                    manifestation={m}
-                    onClick={() => onStartSession(m)}
-                  />
+                {sessionHistory.slice(0, 5).map((session) => (
+                  <Card 
+                    key={session.id} 
+                    className="hover-elevate cursor-pointer"
+                    onClick={() => handleRepeat(session)}
+                    data-testid={`card-session-${session.id}`}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate" data-testid={`text-session-title-${session.id}`}>
+                            {session.manifestationTitle || "Untitled Session"}
+                          </p>
+                          <div className="flex items-center gap-2 mt-1">
+                            {session.manifestationCategory && (
+                              <span className="text-xs text-muted-foreground">
+                                {session.manifestationCategory}
+                              </span>
+                            )}
+                            {session.dateTime && (
+                              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                {formatDistanceToNow(new Date(session.dateTime), { addSuffix: true })}
+                              </span>
+                            )}
+                          </div>
+                          {session.emotionsUsed && session.emotionsUsed.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {session.emotionsUsed.slice(0, 3).map((emotion, i) => (
+                                <span 
+                                  key={i} 
+                                  className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full"
+                                >
+                                  {emotion}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <Button 
+                          size="icon" 
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRepeat(session);
+                          }}
+                          data-testid={`button-repeat-${session.id}`}
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             ) : (
@@ -159,12 +218,12 @@ export default function Home({ onStartSession }: HomeProps) {
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
                     <Plus className="w-8 h-8 text-muted-foreground" />
                   </div>
-                  <p className="text-lg font-medium mb-2">No manifestations yet</p>
+                  <p className="text-lg font-medium mb-2">No sessions yet</p>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Start your first session to create one
+                    Start your first session to begin your practice
                   </p>
                   <Button onClick={() => onStartSession()} data-testid="button-create-first">
-                    Create Your First
+                    Start Your First Session
                   </Button>
                 </CardContent>
               </Card>
