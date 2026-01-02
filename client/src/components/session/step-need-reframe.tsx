@@ -82,57 +82,94 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     const releases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
     const identities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
     
-    // Map body releases to regulated state words
-    const regulationWords: Record<string, string> = {
+    // Map body releases to regulated state adjectives
+    const releaseToAdjective: Record<string, string> = {
       "Shoulders drop": "relaxed",
       "Jaw unclenches": "calm",
       "Breathing deepens": "peaceful",
-      "Chest opens": "open",
+      "Chest opens": "open-hearted",
       "Belly softens": "settled",
       "Face relaxes": "at ease",
-      "Energy flows": "flowing",
-      "Warmth spreads": "warm and safe",
+      "Energy flows": "alive",
+      "Warmth spreads": "safe",
     };
     
-    // Get regulated state from body releases
-    let regulatedState = "calm";
-    if (releases.length > 0) {
-      regulatedState = regulationWords[releases[0]] || releases[0].toLowerCase().replace(/s$/, "");
+    // Get up to 2 regulation adjectives
+    const adjectives: string[] = [];
+    for (const release of releases.slice(0, 2)) {
+      const adj = releaseToAdjective[release];
+      if (adj && !adjectives.includes(adj)) {
+        adjectives.push(adj);
+      }
+    }
+    // Ensure we have at least 2 adjectives
+    if (adjectives.length === 0) adjectives.push("calm");
+    if (adjectives.length === 1) adjectives.push("grounded");
+    
+    // Map identity selections to proper noun phrases
+    const identityToPhrase: Record<string, string> = {
+      "Confident leader": "a confident leader",
+      "Peaceful presence": "a peaceful presence",
+      "Abundant receiver": "someone who receives with ease",
+      "Healthy person": "someone who is naturally healthy",
+      "Loving partner": "a loving partner",
+      "Calm parent": "a calm and present parent",
+      "Creative force": "a creative force",
+      "Free spirit": "free and alive",
+    };
+    
+    // Get identity phrase
+    let identityPhrase = "";
+    if (identities.length > 0) {
+      const rawIdentity = identities[0];
+      identityPhrase = identityToPhrase[rawIdentity] || "";
+      
+      // Handle custom identities - add "a/an" if it looks like a noun
+      if (!identityPhrase && rawIdentity) {
+        const lower = rawIdentity.toLowerCase().trim();
+        // If it starts with an adjective pattern, add "someone who is"
+        if (lower.match(/^(confident|calm|peaceful|happy|healthy|loving|strong|free|abundant)/)) {
+          identityPhrase = `someone who is ${lower}`;
+        } else if (lower.match(/^(a |an |the )/)) {
+          // Already has article
+          identityPhrase = lower;
+        } else {
+          // Add article
+          const startsWithVowel = /^[aeiou]/i.test(lower);
+          identityPhrase = `${startsWithVowel ? "an" : "a"} ${lower}`;
+        }
+      }
     }
     
-    // Get secondary state
-    let secondaryState = "supported";
-    if (releases.length > 1) {
-      secondaryState = regulationWords[releases[1]] || "grounded";
-    }
+    // Determine context from session title
+    const title = sessionData.title.toLowerCase();
+    const hasAbundance = title.includes("abundance") || title.includes("money") || title.includes("wealth") || title.includes("financial");
+    const hasRelationship = title.includes("love") || title.includes("relationship") || title.includes("partner");
+    const hasHealth = title.includes("health") || title.includes("body") || title.includes("healing");
+    const hasConfidence = title.includes("confidence") || title.includes("fear") || title.includes("anxiety");
+    const hasPeace = title.includes("peace") || title.includes("stress") || title.includes("calm");
+    const hasForgiveness = title.includes("forgiv") || title.includes("letting go") || title.includes("release");
     
-    // Get identity or receiving language
-    const identity = identities.length > 0 ? identities[0].toLowerCase() : "";
+    // Build the final statement based on context and identity
+    const stateWords = `${adjectives[0]} and ${adjectives[1]}`;
     
-    // Build different statement variants
-    const hasAbundance = sessionData.title.toLowerCase().includes("abundance") || 
-                         sessionData.title.toLowerCase().includes("money") ||
-                         sessionData.title.toLowerCase().includes("wealth");
-    const hasRelationship = sessionData.title.toLowerCase().includes("love") || 
-                            sessionData.title.toLowerCase().includes("relationship");
-    const hasHealth = sessionData.title.toLowerCase().includes("health") || 
-                      sessionData.title.toLowerCase().includes("body");
-    const hasConfidence = sessionData.title.toLowerCase().includes("confidence") || 
-                          sessionData.title.toLowerCase().includes("fear");
-    
-    // Generate context-appropriate statement
-    if (hasAbundance) {
-      return `I am ${regulatedState}, ${secondaryState}, and open to receiving abundance.`;
+    if (identityPhrase) {
+      // Identity-focused statement
+      return `I am ${stateWords}. I show up as ${identityPhrase}.`;
+    } else if (hasAbundance) {
+      return `I am ${stateWords}, open to receiving abundance with ease.`;
     } else if (hasRelationship) {
-      return `I am ${regulatedState}, ${secondaryState}, and open to deep connection.`;
+      return `I am ${stateWords}, open to giving and receiving love.`;
     } else if (hasHealth) {
-      return `My body is ${regulatedState}, ${secondaryState}, and naturally healing.`;
+      return `My body is ${stateWords} and naturally healing.`;
     } else if (hasConfidence) {
-      return `I am ${regulatedState}, ${secondaryState}, and confident in who I am.`;
-    } else if (identity) {
-      return `I am ${regulatedState}, ${secondaryState}, and ${identity}.`;
+      return `I am ${stateWords}, confident and secure in who I am.`;
+    } else if (hasPeace) {
+      return `I am ${stateWords}, at peace with myself and life.`;
+    } else if (hasForgiveness) {
+      return `I am ${stateWords}, free from the past and at peace.`;
     } else {
-      return `I am ${regulatedState}, ${secondaryState}, and at peace.`;
+      return `I am ${stateWords} and at peace.`;
     }
   };
 
