@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { type SessionData, defaultSessionData, type Manifestation } from "@shared/schema";
 
-type SessionMode = "create" | "review";
+type SessionMode = "create" | "practice" | "review";
 
 interface SessionContextType {
   sessionData: SessionData;
@@ -51,7 +51,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   };
 
   const startSession = () => {
-    setSessionMode("create");
+    setSessionMode(sessionData.manifestationId ? "practice" : "create");
     setIsInSession(true);
     setCurrentStep(1);
   };

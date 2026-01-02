@@ -62,7 +62,7 @@ export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepRe
           </div>
         </div>
 
-        {sessionMode === 'create' && (
+        {sessionMode === 'create' && !sessionData.manifestationId && (
           <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-card/50">
             <div className="flex items-center gap-3">
               <BookmarkPlus className="w-5 h-5 text-primary" />

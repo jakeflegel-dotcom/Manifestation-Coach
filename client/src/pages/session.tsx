@@ -19,7 +19,7 @@ import {
 
 export default function Session() {
   const [, setLocation] = useLocation();
-  const { sessionData, endSession, isInSession } = useSession();
+  const { sessionData, endSession, isInSession, sessionMode } = useSession();
   const { toast } = useToast();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -118,11 +118,15 @@ export default function Session() {
         sessionSnapshot: JSON.stringify(sessionData),
       });
 
+      const toastDescription = sessionMode === 'practice' 
+        ? "Your practice has been recorded."
+        : saveToLibrary 
+          ? "Your manifestation has been saved to your library." 
+          : "Your practice has been recorded.";
+
       toast({
         title: "Session complete",
-        description: saveToLibrary 
-          ? "Your manifestation has been saved to your library." 
-          : "Your practice has been recorded.",
+        description: toastDescription,
       });
 
       endSession();
