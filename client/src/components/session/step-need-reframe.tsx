@@ -66,14 +66,90 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     return items;
   };
 
-  const generateNeedStatement = () => {
+  // Build the original "need" statement (still lack-based)
+  const buildOriginalNeed = () => {
     const identities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
     const problems = getAllSelections(sessionData.problemDisappears, sessionData.problemDisappearsCustom);
     
     const identity = identities.length > 0 ? identities[0].toLowerCase() : "my true self";
     const coreNeed = problems.length > 0 ? problems[0].toLowerCase() : sessionData.title.toLowerCase();
     
-    return `I need ${coreNeed} in order to function as ${identity}.`;
+    return `I need relief from ${coreNeed} in order to function as ${identity}.`;
+  };
+
+  // Build clean manifestation statement - present-tense, regulation-focused
+  const buildManifestationStatement = () => {
+    const releases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
+    const identities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
+    
+    // Map body releases to regulated state words
+    const regulationWords: Record<string, string> = {
+      "Shoulders drop": "relaxed",
+      "Jaw unclenches": "calm",
+      "Breathing deepens": "peaceful",
+      "Chest opens": "open",
+      "Belly softens": "settled",
+      "Face relaxes": "at ease",
+      "Energy flows": "flowing",
+      "Warmth spreads": "warm and safe",
+    };
+    
+    // Get regulated state from body releases
+    let regulatedState = "calm";
+    if (releases.length > 0) {
+      regulatedState = regulationWords[releases[0]] || releases[0].toLowerCase().replace(/s$/, "");
+    }
+    
+    // Get secondary state
+    let secondaryState = "supported";
+    if (releases.length > 1) {
+      secondaryState = regulationWords[releases[1]] || "grounded";
+    }
+    
+    // Get identity or receiving language
+    const identity = identities.length > 0 ? identities[0].toLowerCase() : "";
+    
+    // Build different statement variants
+    const hasAbundance = sessionData.title.toLowerCase().includes("abundance") || 
+                         sessionData.title.toLowerCase().includes("money") ||
+                         sessionData.title.toLowerCase().includes("wealth");
+    const hasRelationship = sessionData.title.toLowerCase().includes("love") || 
+                            sessionData.title.toLowerCase().includes("relationship");
+    const hasHealth = sessionData.title.toLowerCase().includes("health") || 
+                      sessionData.title.toLowerCase().includes("body");
+    const hasConfidence = sessionData.title.toLowerCase().includes("confidence") || 
+                          sessionData.title.toLowerCase().includes("fear");
+    
+    // Generate context-appropriate statement
+    if (hasAbundance) {
+      return `I am ${regulatedState}, ${secondaryState}, and open to receiving abundance.`;
+    } else if (hasRelationship) {
+      return `I am ${regulatedState}, ${secondaryState}, and open to deep connection.`;
+    } else if (hasHealth) {
+      return `My body is ${regulatedState}, ${secondaryState}, and naturally healing.`;
+    } else if (hasConfidence) {
+      return `I am ${regulatedState}, ${secondaryState}, and confident in who I am.`;
+    } else if (identity) {
+      return `I am ${regulatedState}, ${secondaryState}, and ${identity}.`;
+    } else {
+      return `I am ${regulatedState}, ${secondaryState}, and at peace.`;
+    }
+  };
+
+  // Simple anchor version for repetition
+  const buildSimpleAnchor = () => {
+    const releases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
+    
+    const simpleWords: Record<string, string> = {
+      "Shoulders drop": "relaxed",
+      "Jaw unclenches": "calm",
+      "Breathing deepens": "peaceful",
+      "Chest opens": "open",
+      "Belly softens": "settled",
+    };
+    
+    const word = releases.length > 0 ? (simpleWords[releases[0]] || "calm") : "calm";
+    return `I am ${word} and receiving.`;
   };
 
   // INTRO PHASE
@@ -537,18 +613,20 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
             onClick={() => {
-              const statement = generateNeedStatement();
+              const originalNeed = buildOriginalNeed();
+              const manifestStatement = buildManifestationStatement();
+              const simpleAnchor = buildSimpleAnchor();
               updateSession({ 
-                needStatement: statement,
+                needStatement: manifestStatement,
                 needWant: "need",
-                anchorPhrase: statement
+                anchorPhrase: manifestStatement
               });
               setPhase("statement");
             }}
             disabled={!hasSelection}
             data-testid="button-next-statement"
           >
-            Generate Need Statement
+            Create Manifestation Statement
             <Sparkles className="w-5 h-5" />
           </Button>
         </div>
@@ -556,18 +634,16 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // STATEMENT PHASE
-  const allProblems = getAllSelections(sessionData.problemDisappears, sessionData.problemDisappearsCustom);
-  const allSensations = getAllSelections(sessionData.bodySensations, sessionData.bodySensationsCustom);
-  const allReleases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
-  const allIdentities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
+  // STATEMENT PHASE - Show the conversion from need to manifestation
+  const originalNeed = buildOriginalNeed();
+  const simpleAnchor = buildSimpleAnchor();
 
   return (
     <SessionLayout
       currentStep={2}
       totalSteps={7}
-      title="Your Need Statement"
-      prompt="This becomes your anchor, not the original want."
+      title="Your Manifestation"
+      prompt="State it as already true."
       onBack={() => setPhase("identity")}
       onNext={onNext}
       onExit={onExit}
@@ -575,48 +651,48 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
       nextLabel="Continue to Scene"
     >
       <div className="space-y-5">
-        <div className="p-6 bg-card border border-border rounded-2xl">
-          <p className="font-serif text-xl text-center leading-relaxed" data-testid="text-need-statement">
+        {/* Step 1: Original need (crossed out) */}
+        <div className="p-4 bg-muted/30 rounded-xl border border-border">
+          <p className="text-xs text-muted-foreground mb-2">YOUR ORIGINAL NEED:</p>
+          <p className="text-sm text-muted-foreground line-through italic" data-testid="text-original-need">
+            "{originalNeed}"
+          </p>
+        </div>
+
+        {/* Step 2: Conversion message */}
+        <div className="flex items-center justify-center gap-2 py-2">
+          <ArrowRight className="w-4 h-4 text-primary" />
+          <p className="text-sm font-medium text-primary">Stated as already true:</p>
+        </div>
+
+        {/* Step 3: Clean manifestation statement */}
+        <div className="p-6 bg-primary/10 border-2 border-primary/30 rounded-2xl">
+          <p className="font-serif text-xl text-center leading-relaxed font-medium" data-testid="text-manifestation-statement">
             "{sessionData.needStatement}"
           </p>
         </div>
 
-        <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <p className="text-sm font-medium">Transformed from Want to Need</p>
-          </div>
-          <div className="text-xs text-muted-foreground space-y-2">
-            <div>
-              <span className="font-medium">Relief:</span>{" "}
-              {allProblems.slice(0, 3).join(", ")}{allProblems.length > 3 ? "..." : ""}
-            </div>
-            <div>
-              <span className="font-medium">Body feels:</span>{" "}
-              {allSensations.slice(0, 2).join(", ")}{allSensations.length > 2 ? "..." : ""}
-            </div>
-            <div>
-              <span className="font-medium">Body releases:</span>{" "}
-              {allReleases.slice(0, 2).join(", ")}{allReleases.length > 2 ? "..." : ""}
-            </div>
-            <div>
-              <span className="font-medium">Identity:</span>{" "}
-              {allIdentities.slice(0, 2).join(", ")}{allIdentities.length > 2 ? "..." : ""}
-            </div>
-          </div>
+        {/* Step 4: Anchor instruction */}
+        <div className="p-5 bg-card border border-border rounded-xl text-center space-y-3">
+          <p className="font-serif text-2xl font-bold text-primary" data-testid="text-anchor-prompt">
+            I AM NOW THIS
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Hold the feeling of this being done.
+          </p>
         </div>
 
-        <div className="space-y-3">
-          <p className="text-sm font-medium">Final instruction:</p>
-          <div className="p-4 border border-border rounded-xl bg-card/50">
-            <p className="text-sm text-muted-foreground text-center italic">
-              Notice the <span className="text-foreground font-medium">relief</span> of this already being handled.<br/>
-              Not excitement. Not hype.<br/>
-              <span className="text-foreground font-medium">Relief. Safety. Settling.</span>
-            </p>
-          </div>
-          <p className="text-xs text-center text-muted-foreground">
-            That's why needs manifest faster.
+        {/* Simple anchor for repetition */}
+        <div className="p-3 bg-muted/50 rounded-lg">
+          <p className="text-xs text-muted-foreground text-center">
+            Simple version: <span className="font-medium text-foreground">"{simpleAnchor}"</span>
+          </p>
+        </div>
+
+        {/* Teaching quote */}
+        <div className="p-4 border border-border rounded-xl bg-card/50">
+          <p className="text-sm text-muted-foreground text-center italic">
+            "We don't manifest relief from stress. We manifest the state where stress is no longer present."
           </p>
         </div>
       </div>
