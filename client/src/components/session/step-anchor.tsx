@@ -5,10 +5,9 @@ import { Button } from "@/components/ui/button";
 import { SessionLayout } from "./session-layout";
 import { useSession } from "@/lib/session-context";
 import { repeatCounts, type RepeatCount } from "@shared/schema";
-import { playTapChime, playStartChime, playEndChime, speakPhrase } from "@/lib/audio";
-import { Volume2, VolumeX, Play, Eye, Sparkles, ChevronUp } from "lucide-react";
+import { playStartChime, playEndChime, speakPhrase } from "@/lib/audio";
+import { Volume2, VolumeX, Eye, Sparkles, ChevronUp, ArrowRight, Mic } from "lucide-react";
 
-// Visualization durations in seconds
 const visualizationDurations = [15, 30, 60, 90] as const;
 
 interface StepAnchorProps {
@@ -18,18 +17,18 @@ interface StepAnchorProps {
   voiceEnabled: boolean;
 }
 
-type Phase = "setup" | "visualizing" | "ready" | "repeating" | "complete";
+type Phase = "setup" | "phrase" | "visualize" | "affirm" | "complete";
 
 export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorProps) {
   const { sessionData, updateSession } = useSession();
   const [phase, setPhase] = useState<Phase>("setup");
   const [visualizeDuration, setVisualizeDuration] = useState(30);
   const [timeRemaining, setTimeRemaining] = useState(30);
-  const [repeatsDone, setRepeatsDone] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [currentRound, setCurrentRound] = useState(1);
   const [localVoice, setLocalVoice] = useState(voiceEnabled);
-  const [pulseActive, setPulseActive] = useState(false);
+  const [hasSaidPhrase, setHasSaidPhrase] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const hasSpokenRef = useRef(false);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -37,23 +36,21 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Start visualization phase
   const startVisualization = useCallback(() => {
     setTimeRemaining(visualizeDuration);
-    setPhase("visualizing");
+    setPhase("visualize");
     playStartChime();
+    hasSpokenRef.current = false;
   }, [visualizeDuration]);
 
-  // Timer effect for visualization
   useEffect(() => {
-    if (phase === "visualizing" && timeRemaining > 0) {
+    if (phase === "visualize" && timeRemaining > 0) {
       intervalRef.current = setInterval(() => {
         setTimeRemaining((prev) => {
           if (prev <= 1) {
-            // Transition to ready phase with calming chime
             playEndChime();
-            setPhase("ready");
-            setPulseActive(true);
+            setPhase("affirm");
+            setHasSaidPhrase(false);
             return 0;
           }
           return prev - 1;
@@ -68,45 +65,42 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
     };
   }, [phase, timeRemaining]);
 
-  // Handle phrase repeat
-  const handleRepeat = useCallback(() => {
-    if (repeatsDone >= sessionData.repeatCount) return;
-
-    setIsAnimating(true);
-    playTapChime();
-    
-    if (localVoice) {
-      speakPhrase(sessionData.anchorPhrase);
+  useEffect(() => {
+    if (phase === "affirm" && localVoice && !hasSpokenRef.current) {
+      hasSpokenRef.current = true;
+      setTimeout(() => {
+        speakPhrase("I am this now. " + sessionData.anchorPhrase);
+      }, 500);
     }
+  }, [phase, localVoice, sessionData.anchorPhrase]);
 
-    setTimeout(() => {
-      setIsAnimating(false);
-      const newCount = repeatsDone + 1;
-      setRepeatsDone(newCount);
-      
-      if (newCount >= sessionData.repeatCount) {
-        setPhase("complete");
-        playEndChime();
-      }
-    }, 300);
-  }, [repeatsDone, sessionData.repeatCount, sessionData.anchorPhrase, localVoice]);
-
-  // Start repeating phase
-  const startRepeating = () => {
-    setPhase("repeating");
-    setPulseActive(false);
+  const handleConfirmSaid = () => {
+    setHasSaidPhrase(true);
+    
+    if (currentRound < sessionData.repeatCount) {
+      setTimeout(() => {
+        setCurrentRound(currentRound + 1);
+        setPhase("phrase");
+        hasSpokenRef.current = false;
+      }, 300);
+    } else {
+      setPhase("complete");
+      playEndChime();
+    }
   };
 
-  const isComplete = phase === "complete";
+  const speakAffirmation = () => {
+    speakPhrase("I am this now. " + sessionData.anchorPhrase);
+  };
 
   // SETUP PHASE - Choose visualization time and rounds
   if (phase === "setup") {
     return (
       <SessionLayout
-        currentStep={4}
-        totalSteps={6}
-        title="Anchor Your Vision"
-        prompt="First, visualize your manifestation with all your senses. Then anchor it with your power phrase."
+        currentStep={5}
+        totalSteps={7}
+        title="Language Anchor"
+        prompt="Lock your manifestation into your nervous system through repetition."
         onBack={onBack}
         onNext={onNext}
         onExit={onExit}
@@ -116,15 +110,18 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               <Eye className="w-4 h-4 text-primary" />
-              <p className="text-sm font-medium">Visualization First</p>
+              <p className="text-sm font-medium">The Anchor Sequence</p>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Close your eyes and deeply visualize your manifestation as already real. See it, feel it, experience it. Then return to anchor the feeling with your phrase.
-            </p>
+            <ol className="text-xs text-muted-foreground leading-relaxed space-y-1 list-decimal list-inside">
+              <li>Read your anchor phrase</li>
+              <li>Close your eyes and visualize</li>
+              <li>Open eyes and say "I am this now" out loud</li>
+              <li>Repeat for each round</li>
+            </ol>
           </div>
 
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Visualization time</Label>
+            <Label className="text-sm font-medium">Visualization time per round</Label>
             <div className="grid grid-cols-4 gap-2 bg-muted rounded-lg p-1">
               {visualizationDurations.map((duration) => (
                 <button
@@ -145,8 +142,8 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium">Phrase repetitions</Label>
-              <span className="text-xs text-muted-foreground">More = stronger anchor</span>
+              <Label className="text-sm font-medium">Number of rounds</Label>
+              <span className="text-xs text-muted-foreground">More = deeper anchor</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {repeatCounts.map((count) => (
@@ -186,32 +183,93 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
             />
           </div>
 
+          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-xl">
+            <div className="flex items-center gap-2">
+              {localVoice ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span className="text-sm">Voice guidance</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocalVoice(!localVoice)}
+              data-testid="button-toggle-voice"
+            >
+              {localVoice ? "On" : "Off"}
+            </Button>
+          </div>
+
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
-            onClick={startVisualization}
-            data-testid="button-start-visualization"
+            onClick={() => setPhase("phrase")}
+            data-testid="button-start-anchor"
           >
-            <Eye className="w-5 h-5" />
-            Begin Visualization
+            Begin Anchoring
+            <ArrowRight className="w-5 h-5" />
           </Button>
         </div>
       </SessionLayout>
     );
   }
 
-  // VISUALIZING PHASE - Eyes closed, timer running
-  if (phase === "visualizing") {
+  // PHRASE PHASE - Show anchor phrase before visualization
+  if (phase === "phrase") {
+    return (
+      <SessionLayout
+        currentStep={5}
+        totalSteps={7}
+        title={`Round ${currentRound} of ${sessionData.repeatCount}`}
+        prompt="Read your anchor phrase. Let it sink in deeply."
+        onBack={() => currentRound === 1 ? setPhase("setup") : null}
+        onNext={onNext}
+        onExit={onExit}
+        nextDisabled={true}
+      >
+        <div className="space-y-8 py-4">
+          <div className="p-8 bg-card border border-border rounded-2xl">
+            <p className="font-serif text-2xl text-center leading-relaxed" data-testid="text-anchor-phrase">
+              "{sessionData.anchorPhrase}"
+            </p>
+          </div>
+
+          <div className="text-center space-y-2">
+            <p className="text-lg font-medium">Read this phrase</p>
+            <p className="text-sm text-muted-foreground">
+              Let the words resonate. Feel what it means to you.
+            </p>
+          </div>
+
+          <div className="p-4 border border-border rounded-xl bg-muted/30">
+            <p className="text-sm text-center text-muted-foreground">
+              When ready, you'll close your eyes for <span className="text-foreground font-medium">{visualizeDuration < 60 ? `${visualizeDuration} seconds` : `${visualizeDuration / 60} minute${visualizeDuration > 60 ? "s" : ""}`}</span> of visualization.
+            </p>
+          </div>
+
+          <Button
+            className="w-full h-14 rounded-2xl text-lg gap-2"
+            onClick={startVisualization}
+            data-testid="button-begin-viz"
+          >
+            <Eye className="w-5 h-5" />
+            Close Eyes & Visualize
+          </Button>
+        </div>
+      </SessionLayout>
+    );
+  }
+
+  // VISUALIZE PHASE - Eyes closed timer
+  if (phase === "visualize") {
     const progress = ((visualizeDuration - timeRemaining) / visualizeDuration) * 100;
     const circumference = 2 * Math.PI * 88;
     const strokeDashoffset = circumference - (progress / 100) * circumference;
 
     return (
       <SessionLayout
-        currentStep={4}
-        totalSteps={6}
-        title="Visualizing..."
-        prompt="Close your eyes. See yourself living your manifestation right now."
-        onBack={onBack}
+        currentStep={5}
+        totalSteps={7}
+        title={`Round ${currentRound} - Visualizing`}
+        prompt="Eyes closed. See your manifestation as already real."
+        onBack={() => setPhase("phrase")}
         onNext={onNext}
         onExit={onExit}
         nextDisabled={true}
@@ -254,13 +312,13 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
           <div className="text-center space-y-3">
             <p className="text-lg font-medium">Eyes closed...</p>
             <p className="text-sm text-muted-foreground">
-              See it. Feel it. Experience it as if it's already yours.
+              See it. Feel it. Live it. It is already yours.
             </p>
           </div>
 
           <div className="p-4 border border-border rounded-xl bg-card/50">
             <p className="text-sm text-muted-foreground text-center italic">
-              Engage all your senses. What do you see, hear, smell, and feel in this moment of having your manifestation?
+              Engage all your senses. What does this reality look, sound, smell, and feel like?
             </p>
           </div>
         </div>
@@ -268,122 +326,128 @@ export function StepAnchor({ onBack, onNext, onExit, voiceEnabled }: StepAnchorP
     );
   }
 
-  // READY PHASE - Calming transition, time to open eyes
-  if (phase === "ready") {
+  // AFFIRM PHASE - Show "I am this now" + speak it
+  if (phase === "affirm") {
     return (
       <SessionLayout
-        currentStep={4}
-        totalSteps={6}
-        title="Open Your Eyes"
-        prompt="Gently return. Hold onto that feeling as you anchor it with your phrase."
-        onBack={onBack}
+        currentStep={5}
+        totalSteps={7}
+        title="I Am This Now"
+        prompt="Open your eyes. Say this out loud with conviction."
+        onBack={() => setPhase("visualize")}
         onNext={onNext}
         onExit={onExit}
         nextDisabled={true}
       >
-        <div className="space-y-8 py-4">
-          <div className={`flex items-center justify-center ${pulseActive ? "animate-pulse" : ""}`}>
-            <div className="w-48 h-48 rounded-full bg-primary/10 border-4 border-primary/30 flex items-center justify-center">
-              <Sparkles className="w-16 h-16 text-primary" />
-            </div>
-          </div>
-
-          <div className="text-center space-y-4">
-            <p className="text-xl font-medium">Visualization Complete</p>
-            <p className="text-muted-foreground">
-              Now anchor that powerful feeling with your phrase.
+        <div className="space-y-6 py-4">
+          <div className="p-8 bg-primary/10 border-2 border-primary/30 rounded-2xl animate-pulse">
+            <p className="font-serif text-3xl text-center leading-relaxed font-medium text-primary" data-testid="text-affirm-statement">
+              "I am this now."
             </p>
           </div>
 
           <div className="p-6 bg-card border border-border rounded-2xl">
-            <p className="font-serif text-2xl text-center leading-relaxed">
+            <p className="font-serif text-xl text-center leading-relaxed text-muted-foreground" data-testid="text-affirm-phrase">
               "{sessionData.anchorPhrase}"
             </p>
           </div>
 
+          <div className="flex items-center justify-center gap-4">
+            <div className="flex items-center gap-2 text-accent-foreground">
+              <Mic className="w-5 h-5" />
+              <span className="text-sm font-medium">Say it out loud</span>
+            </div>
+            {localVoice && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={speakAffirmation}
+                className="gap-2"
+                data-testid="button-hear-again"
+              >
+                <Volume2 className="w-4 h-4" />
+                Hear Again
+              </Button>
+            )}
+          </div>
+
+          <div className="p-4 border border-border rounded-xl bg-muted/30 text-center">
+            <p className="text-sm text-muted-foreground">
+              Speaking out loud engages your body and makes the anchor <span className="text-foreground font-medium">3x more powerful</span>.
+            </p>
+          </div>
+
+          <div className="text-center text-sm text-muted-foreground">
+            Round {currentRound} of {sessionData.repeatCount}
+            {currentRound < sessionData.repeatCount && (
+              <span className="block text-xs mt-1">
+                {sessionData.repeatCount - currentRound} more {sessionData.repeatCount - currentRound === 1 ? "round" : "rounds"} to go
+              </span>
+            )}
+          </div>
+
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
-            onClick={startRepeating}
-            data-testid="button-start-repeating"
+            onClick={handleConfirmSaid}
+            data-testid="button-confirm-said"
           >
-            <Play className="w-5 h-5" />
-            Begin {sessionData.repeatCount} Rounds
+            {currentRound < sessionData.repeatCount ? (
+              <>
+                I Said It - Next Round
+                <ArrowRight className="w-5 h-5" />
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-5 h-5" />
+                Complete Anchoring
+              </>
+            )}
           </Button>
         </div>
       </SessionLayout>
     );
   }
 
-  // REPEATING PHASE - Tap to repeat phrase
+  // COMPLETE PHASE
   return (
     <SessionLayout
       currentStep={5}
       totalSteps={7}
-      title="Language Anchor"
-      prompt="Tap to repeat your phrase. Feel the truth of it each time."
-      onBack={onBack}
+      title="Anchoring Complete"
+      prompt="Your manifestation is now locked into your nervous system."
+      onBack={() => setPhase("affirm")}
       onNext={onNext}
       onExit={onExit}
-      nextDisabled={!isComplete}
-      nextLabel={isComplete ? "Continue" : `${sessionData.repeatCount - repeatsDone} left`}
+      nextDisabled={false}
+      nextLabel="Continue"
     >
-      <div className="space-y-8">
-        <button
-          onClick={handleRepeat}
-          disabled={isComplete}
-          className={`w-full p-8 rounded-2xl bg-card border border-border transition-all ${
-            isComplete ? "opacity-50" : "active-elevate-2"
-          } ${isAnimating ? "scale-105" : "scale-100"}`}
-          data-testid="button-repeat-phrase"
-        >
-          <p
-            className={`font-serif text-3xl font-light text-center leading-relaxed transition-transform duration-150 ${
-              isAnimating ? "scale-105" : ""
-            }`}
-          >
-            {sessionData.anchorPhrase}
-          </p>
-        </button>
-
-        <div className="flex items-center justify-center gap-6">
-          <div className="text-center">
-            <p className="text-5xl font-bold text-primary" data-testid="text-repeat-count">
-              {repeatsDone}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              of {sessionData.repeatCount} rounds
-            </p>
+      <div className="space-y-8 py-4">
+        <div className="flex items-center justify-center">
+          <div className="w-32 h-32 rounded-full bg-primary/20 border-4 border-primary/40 flex items-center justify-center">
+            <Sparkles className="w-12 h-12 text-primary" />
           </div>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setLocalVoice(!localVoice)}
-            data-testid="button-toggle-voice"
-          >
-            {localVoice ? (
-              <Volume2 className="w-5 h-5" />
-            ) : (
-              <VolumeX className="w-5 h-5" />
-            )}
-          </Button>
         </div>
 
-        {!isComplete && (
-          <p className="text-center text-sm text-muted-foreground">
-            Tap the phrase to repeat. Say it out loud with conviction.
+        <div className="text-center space-y-2">
+          <p className="text-2xl font-bold text-primary" data-testid="text-rounds-complete">
+            {sessionData.repeatCount} Rounds Complete
           </p>
-        )}
+          <p className="text-muted-foreground">
+            You've anchored this truth into your being.
+          </p>
+        </div>
 
-        {isComplete && (
-          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 text-center">
-            <Sparkles className="w-6 h-6 mx-auto mb-2 text-primary" />
-            <p className="text-sm font-medium">Anchoring Complete</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Your manifestation is now anchored in your language center.
-            </p>
-          </div>
-        )}
+        <div className="p-6 bg-card border border-border rounded-2xl">
+          <p className="font-serif text-xl text-center leading-relaxed">
+            "{sessionData.anchorPhrase}"
+          </p>
+        </div>
+
+        <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
+          <p className="text-sm text-center">
+            Your body now recognizes this as <span className="font-medium">truth</span>, not just a wish.
+          </p>
+        </div>
       </div>
     </SessionLayout>
   );
