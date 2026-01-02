@@ -394,9 +394,10 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             />
           </div>
 
-          <p className="text-center text-sm text-muted-foreground italic">
-            Now your subconscious says: "Oh. This matters."
-          </p>
+          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 text-center">
+            <p className="text-base text-muted-foreground mb-1">Now your subconscious says:</p>
+            <p className="text-xl font-semibold text-primary">"Oh. This matters."</p>
+          </div>
 
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
