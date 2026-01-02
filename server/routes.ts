@@ -73,6 +73,19 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/manifestations/:id/practice", async (req, res) => {
+    try {
+      const updated = await storage.incrementManifestationPractice(req.params.id);
+      if (!updated) {
+        return res.status(404).json({ error: "Manifestation not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error incrementing practice count:", error);
+      res.status(500).json({ error: "Failed to update practice count" });
+    }
+  });
+
   app.get("/api/sessions", async (req, res) => {
     try {
       const manifestationId = req.query.manifestationId as string | undefined;

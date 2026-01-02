@@ -185,7 +185,7 @@ export const wantNeedQuotes = {
 export const modes = ["Morning", "Bedtime"] as const;
 export type Mode = typeof modes[number];
 
-// Manifestation table
+// Manifestation table - the "Library" of saved manifestation templates
 export const manifestations = pgTable("manifestations", {
   id: varchar("id", { length: 36 }).primaryKey(),
   title: text("title").notNull(),
@@ -197,6 +197,9 @@ export const manifestations = pgTable("manifestations", {
   feelingNote: text("feeling_note"),
   anchorPhrase: text("anchor_phrase").default("I am now this."),
   status: text("status").notNull().default("Active"),
+  sessionSnapshot: text("session_snapshot"),
+  practiceCount: integer("practice_count").default(0),
+  lastPracticedAt: timestamp("last_practiced_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

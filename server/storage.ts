@@ -22,6 +22,7 @@ export interface IStorage {
   createManifestation(data: InsertManifestation): Promise<Manifestation>;
   updateManifestation(id: string, data: Partial<InsertManifestation>): Promise<Manifestation | undefined>;
   deleteManifestation(id: string): Promise<boolean>;
+  incrementManifestationPractice(id: string): Promise<Manifestation | undefined>;
 
   getSessionLogs(manifestationId?: string): Promise<SessionLog[]>;
   getSessionHistory(limit?: number): Promise<SessionLog[]>;
@@ -72,6 +73,21 @@ export class DatabaseStorage implements IStorage {
     if (!existing) return false;
     await db.delete(manifestations).where(eq(manifestations.id, id));
     return true;
+  }
+
+  async incrementManifestationPractice(id: string): Promise<Manifestation | undefined> {
+    const existing = await this.getManifestation(id);
+    if (!existing) return undefined;
+    const [updated] = await db
+      .update(manifestations)
+      .set({
+        practiceCount: (existing.practiceCount || 0) + 1,
+        lastPracticedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(manifestations.id, id))
+      .returning();
+    return updated || undefined;
   }
 
   async getSessionLogs(manifestationId?: string): Promise<SessionLog[]> {
