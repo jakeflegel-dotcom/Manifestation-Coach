@@ -33,7 +33,7 @@ export function StepPracticeSetup({ onBack, onNext, onExit }: StepPracticeSetupP
               <X className="w-5 h-5" />
             </Button>
             <div>
-              <p className="text-sm text-muted-foreground">Step 2 of 5</p>
+              <p className="text-sm text-muted-foreground">Step 2 of 4</p>
               <h1 className="text-lg font-semibold">Practice Setup</h1>
             </div>
           </div>

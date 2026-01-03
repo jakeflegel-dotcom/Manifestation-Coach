@@ -23,8 +23,8 @@ export function StepRelease({ onBack, onComplete, onExit, isSubmitting }: StepRe
 
   return (
     <SessionLayout
-      currentStep={sessionMode === 'review' ? 5 : 8}
-      totalSteps={sessionMode === 'review' ? 5 : 8}
+      currentStep={sessionMode === 'review' ? 4 : 8}
+      totalSteps={sessionMode === 'review' ? 4 : 8}
       title="Let It Be"
       prompt="Mark it as done and release it. Trust that it's on its way."
       onBack={onBack}

@@ -30,10 +30,8 @@ export function SessionFlow({ onComplete, onExit, isSubmitting }: SessionFlowPro
       case 2:
         return <StepPracticeSetup onBack={goBack} onNext={goNext} onExit={onExit} />;
       case 3:
-        return <StepExercise onBack={goBack} onNext={goNext} onExit={onExit} />;
+        return <StepAnchor onBack={goBack} onNext={goNext} onExit={onExit} isPracticeMode={true} />;
       case 4:
-        return <StepTimer onBack={goBack} onNext={goNext} onExit={onExit} />;
-      case 5:
         return <StepRelease onBack={goBack} onComplete={onComplete} onExit={onExit} isSubmitting={isSubmitting} />;
       default:
         return null;

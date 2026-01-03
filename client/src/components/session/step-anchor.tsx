@@ -14,15 +14,19 @@ interface StepAnchorProps {
   onBack: () => void;
   onNext: () => void;
   onExit: () => void;
+  isPracticeMode?: boolean;
 }
 
 type Phase = "setup" | "phrase" | "visualize" | "affirm" | "complete";
 
-export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
-  const { sessionData, updateSession } = useSession();
-  const [phase, setPhase] = useState<Phase>("setup");
-  const [visualizeDuration, setVisualizeDuration] = useState(30);
-  const [timeRemaining, setTimeRemaining] = useState(30);
+export function StepAnchor({ onBack, onNext, onExit, isPracticeMode = false }: StepAnchorProps) {
+  const { sessionData, updateSession, sessionMode } = useSession();
+  const [phase, setPhase] = useState<Phase>(isPracticeMode ? "phrase" : "setup");
+  const [visualizeDuration, setVisualizeDuration] = useState<number>(isPracticeMode ? sessionData.timerDuration : 30);
+  const [timeRemaining, setTimeRemaining] = useState<number>(isPracticeMode ? sessionData.timerDuration : 30);
+  
+  const currentStep = sessionMode === 'review' ? 3 : 6;
+  const totalSteps = sessionMode === 'review' ? 4 : 8;
   const [currentRound, setCurrentRound] = useState(1);
   const [hasSaidPhrase, setHasSaidPhrase] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -79,8 +83,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   if (phase === "setup") {
     return (
       <SessionLayout
-        currentStep={6}
-        totalSteps={8}
+        currentStep={currentStep}
+        totalSteps={totalSteps}
         title="Language Anchor"
         prompt="Lock your manifestation into your nervous system through repetition."
         onBack={onBack}
@@ -182,11 +186,11 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   if (phase === "phrase") {
     return (
       <SessionLayout
-        currentStep={6}
-        totalSteps={8}
+        currentStep={currentStep}
+        totalSteps={totalSteps}
         title={`Round ${currentRound} of ${sessionData.repeatCount}`}
         prompt="Read your anchor phrase. Let it sink in deeply."
-        onBack={() => currentRound === 1 ? setPhase("setup") : null}
+        onBack={() => currentRound === 1 ? (isPracticeMode ? onBack() : setPhase("setup")) : null}
         onNext={onNext}
         onExit={onExit}
         hideNext={true}
@@ -232,8 +236,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
 
     return (
       <SessionLayout
-        currentStep={6}
-        totalSteps={8}
+        currentStep={currentStep}
+        totalSteps={totalSteps}
         title={`Round ${currentRound} - Visualizing`}
         prompt="Eyes closed. See your manifestation as already real."
         onBack={() => setPhase("phrase")}
@@ -297,8 +301,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   if (phase === "affirm") {
     return (
       <SessionLayout
-        currentStep={6}
-        totalSteps={8}
+        currentStep={currentStep}
+        totalSteps={totalSteps}
         title="I Am This Now"
         prompt="Open your eyes. Say this out loud with conviction."
         onBack={() => setPhase("visualize")}
@@ -363,8 +367,8 @@ export function StepAnchor({ onBack, onNext, onExit }: StepAnchorProps) {
   // COMPLETE PHASE
   return (
     <SessionLayout
-      currentStep={6}
-      totalSteps={8}
+      currentStep={currentStep}
+      totalSteps={totalSteps}
       title="Anchoring Complete"
       prompt="Your manifestation is now locked into your nervous system."
       onBack={() => setPhase("affirm")}
