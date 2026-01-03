@@ -34,6 +34,16 @@ export function SessionLayout({
   const { mode } = useTheme();
   const transitionClass = mode === "Bedtime" ? "duration-300" : "duration-150";
 
+  const handleNext = () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    onNext();
+  };
+
+  const handleBack = () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    onBack?.();
+  };
+
   return (
     <div className={`min-h-screen flex flex-col bg-background transition-all ${transitionClass}`}>
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg px-4 py-3 border-b border-border/50">
@@ -42,7 +52,7 @@ export function SessionLayout({
             <Button
               variant="ghost"
               size="icon"
-              onClick={onBack}
+              onClick={handleBack}
               data-testid="button-back"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -81,7 +91,7 @@ export function SessionLayout({
           <div className="max-w-md mx-auto">
             <Button
               className="w-full h-14 text-sm font-semibold uppercase tracking-wide rounded-2xl"
-              onClick={onNext}
+              onClick={handleNext}
               disabled={nextDisabled}
               data-testid="button-next"
             >
