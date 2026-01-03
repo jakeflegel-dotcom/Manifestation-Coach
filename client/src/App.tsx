@@ -31,6 +31,51 @@ function AppContent() {
     setLocation("/session");
   };
 
+  const handlePracticeFromLibrary = (manifestation: Manifestation) => {
+    if (manifestation.sessionSnapshot) {
+      try {
+        const snapshot = typeof manifestation.sessionSnapshot === 'string' 
+          ? JSON.parse(manifestation.sessionSnapshot) 
+          : manifestation.sessionSnapshot;
+        startReviewSession(snapshot as SessionData);
+        setLocation("/session");
+        return;
+      } catch (error) {
+        console.error("Failed to parse sessionSnapshot:", error);
+      }
+    }
+    
+    const basicSessionData = {
+      title: manifestation.title,
+      category: manifestation.category,
+      needWant: manifestation.needWant,
+      timeHorizon: manifestation.timeHorizon,
+      sceneText: manifestation.sceneText || "",
+      avoidHow: true,
+      feelingTags: manifestation.feelingTags || [],
+      feelingNote: manifestation.feelingNote || "",
+      anchorPhrase: manifestation.anchorPhrase || "",
+      repeatCount: 3,
+      timerDuration: 30,
+      bodyCuesNote: "",
+      confidenceScore: 7,
+      problemDisappears: [] as string[],
+      problemDisappearsCustom: "",
+      consequenceIfNot: [] as string[],
+      consequenceIfNotCustom: "",
+      bodySensations: [] as string[],
+      bodySensationsCustom: "",
+      bodyReleases: [] as string[],
+      bodyReleasesCustom: "",
+      identityShifts: [] as string[],
+      identityShiftsCustom: "",
+      needStatement: manifestation.anchorPhrase || manifestation.title,
+      manifestationStatement: manifestation.anchorPhrase || "",
+    } as SessionData;
+    startReviewSession(basicSessionData);
+    setLocation("/session");
+  };
+
   const showNav = !isInSession && location !== "/session";
 
   return (
@@ -40,7 +85,7 @@ function AppContent() {
           <Home onStartSession={() => handleStartSession()} onRepeatSession={handleRepeatSession} />
         </Route>
         <Route path="/library">
-          <Library onPractice={handleStartSession} />
+          <Library onPractice={handlePracticeFromLibrary} />
         </Route>
         <Route path="/analytics">
           <Analytics />

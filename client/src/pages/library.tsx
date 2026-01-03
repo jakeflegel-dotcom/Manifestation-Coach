@@ -230,7 +230,15 @@ export default function Library({ onPractice }: LibraryProps) {
   return (
     <div className="min-h-screen pb-20 bg-background">
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg px-4 py-3 border-b border-border/50">
-        <div className="max-w-md mx-auto">
+        <div className="max-w-md mx-auto flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setLocation("/")}
+            data-testid="button-back-home"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
           <h1 className="text-xl font-semibold">Library</h1>
         </div>
       </header>
