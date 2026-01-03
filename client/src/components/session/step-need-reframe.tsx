@@ -474,13 +474,20 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 );
               })}
             </div>
-            <Input
-              value={sessionData.bodySensationsCustom}
-              onChange={(e) => updateSession({ bodySensationsCustom: e.target.value })}
-              placeholder="Add your own..."
-              className="h-10 rounded-xl text-sm"
-              data-testid="input-sensation-custom"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={sessionData.bodySensationsCustom}
+                onChange={(e) => updateSession({ bodySensationsCustom: e.target.value })}
+                placeholder="Or type your own..."
+                className={`h-10 rounded-xl text-sm flex-1 ${sessionData.bodySensationsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
+                data-testid="input-sensation-custom"
+              />
+              {sessionData.bodySensationsCustom.trim() && (
+                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
+                  <Check className="w-4 h-4 text-primary" />
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -513,13 +520,20 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 );
               })}
             </div>
-            <Input
-              value={sessionData.bodyReleasesCustom}
-              onChange={(e) => updateSession({ bodyReleasesCustom: e.target.value })}
-              placeholder="Add your own..."
-              className="h-10 rounded-xl text-sm"
-              data-testid="input-release-custom"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={sessionData.bodyReleasesCustom}
+                onChange={(e) => updateSession({ bodyReleasesCustom: e.target.value })}
+                placeholder="Or type your own..."
+                className={`h-10 rounded-xl text-sm flex-1 ${sessionData.bodyReleasesCustom.trim() ? "border-primary bg-primary/5" : ""}`}
+                data-testid="input-release-custom"
+              />
+              {sessionData.bodyReleasesCustom.trim() && (
+                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
+                  <Check className="w-4 h-4 text-primary" />
+                </div>
+              )}
+            </div>
           </div>
 
           <Button
@@ -580,18 +594,25 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <Plus className="w-3 h-3" />
               Write your own identity
             </Label>
-            <Input
-              value={sessionData.identityShiftsCustom}
-              onChange={(e) => {
-                updateSession({ 
-                  identityShiftsCustom: e.target.value,
-                  identityShifts: [] // Clear preset selection when typing custom
-                });
-              }}
-              placeholder="e.g., A confident leader, A peaceful soul..."
-              className="h-11 rounded-xl"
-              data-testid="input-identity-custom"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={sessionData.identityShiftsCustom}
+                onChange={(e) => {
+                  updateSession({ 
+                    identityShiftsCustom: e.target.value,
+                    identityShifts: [] // Clear preset selection when typing custom
+                  });
+                }}
+                placeholder="e.g., A confident leader, A peaceful soul..."
+                className={`h-11 rounded-xl flex-1 ${sessionData.identityShiftsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
+                data-testid="input-identity-custom"
+              />
+              {sessionData.identityShiftsCustom.trim() && (
+                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
+                  <Check className="w-4 h-4 text-primary" />
+                </div>
+              )}
+            </div>
           </div>
 
           <p className="text-sm text-muted-foreground text-center">or choose one below</p>
