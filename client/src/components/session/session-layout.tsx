@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useRef, useEffect } from "react";
 import { ArrowLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StepIndicator } from "./step-indicator";
@@ -33,13 +33,21 @@ export function SessionLayout({
 }: SessionLayoutProps) {
   const { mode } = useTheme();
   const transitionClass = mode === "Bedtime" ? "duration-300" : "duration-150";
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [currentStep, title]);
 
   const handleNext = () => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
     window.scrollTo({ top: 0, behavior: "instant" });
     onNext();
   };
 
   const handleBack = () => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
     window.scrollTo({ top: 0, behavior: "instant" });
     onBack?.();
   };
@@ -72,7 +80,7 @@ export function SessionLayout({
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 overflow-auto">
+      <main ref={mainRef} className="flex-1 px-4 py-6 overflow-auto">
         <div className="max-w-md mx-auto space-y-6">
           <div className="space-y-2">
             <h1 className="text-2xl font-medium text-foreground" data-testid="step-title">
