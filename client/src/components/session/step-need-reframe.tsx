@@ -12,7 +12,7 @@ import {
   identityShifts,
   wantNeedQuotes
 } from "@shared/schema";
-import { ArrowRight, Heart, Brain, User, Sparkles, AlertCircle, Check, Plus } from "lucide-react";
+import { ArrowRight, Heart, Brain, User, Sparkles, AlertCircle, Check, Plus, X } from "lucide-react";
 
 interface StepNeedReframeProps {
   onBack: () => void;
@@ -44,6 +44,32 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
   const { sessionData, updateSession } = useSession();
   const [phase, setPhase] = useState<Phase>("intro");
   
+  const parseCustomString = (str: string): string[] => {
+    if (!str.trim()) return [];
+    return str.split(',').map(s => s.trim()).filter(s => s.length > 0);
+  };
+
+  const [customProblemInput, setCustomProblemInput] = useState("");
+  const [customProblems, setCustomProblems] = useState<string[]>(() => 
+    parseCustomString(sessionData.problemDisappearsCustom)
+  );
+  const [customConsequenceInput, setCustomConsequenceInput] = useState("");
+  const [customConsequences, setCustomConsequences] = useState<string[]>(() => 
+    parseCustomString(sessionData.consequenceIfNotCustom)
+  );
+  const [customSensationInput, setCustomSensationInput] = useState("");
+  const [customSensations, setCustomSensations] = useState<string[]>(() => 
+    parseCustomString(sessionData.bodySensationsCustom)
+  );
+  const [customReleaseInput, setCustomReleaseInput] = useState("");
+  const [customReleases, setCustomReleases] = useState<string[]>(() => 
+    parseCustomString(sessionData.bodyReleasesCustom)
+  );
+  const [customIdentityInput, setCustomIdentityInput] = useState("");
+  const [customIdentities, setCustomIdentities] = useState<string[]>(() => 
+    parseCustomString(sessionData.identityShiftsCustom)
+  );
+  
   const quotes = useMemo(() => getRandomQuotes(), []);
 
   const toggleArrayItem = (
@@ -58,18 +84,97 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     }
   };
 
-  const getAllSelections = (field: string[], custom: string) => {
-    const items = [...field];
-    if (custom.trim()) {
-      items.push(custom.trim());
+  const getAllSelections = (field: string[], customArray: string[]) => {
+    return [...field, ...customArray];
+  };
+
+  const addCustomProblem = () => {
+    if (customProblemInput.trim()) {
+      const item = customProblemInput.trim();
+      const newList = [...customProblems, item];
+      setCustomProblems(newList);
+      updateSession({ problemDisappearsCustom: newList.join(', ') });
+      setCustomProblemInput("");
     }
-    return items;
+  };
+
+  const removeCustomProblem = (item: string) => {
+    const newList = customProblems.filter(p => p !== item);
+    setCustomProblems(newList);
+    updateSession({ problemDisappearsCustom: newList.join(', ') });
+  };
+
+  const addCustomConsequence = () => {
+    if (customConsequenceInput.trim()) {
+      const item = customConsequenceInput.trim();
+      const newList = [...customConsequences, item];
+      setCustomConsequences(newList);
+      updateSession({ consequenceIfNotCustom: newList.join(', ') });
+      setCustomConsequenceInput("");
+    }
+  };
+
+  const removeCustomConsequence = (item: string) => {
+    const newList = customConsequences.filter(c => c !== item);
+    setCustomConsequences(newList);
+    updateSession({ consequenceIfNotCustom: newList.join(', ') });
+  };
+
+  const addCustomSensation = () => {
+    if (customSensationInput.trim()) {
+      const item = customSensationInput.trim();
+      const newList = [...customSensations, item];
+      setCustomSensations(newList);
+      updateSession({ bodySensationsCustom: newList.join(', ') });
+      setCustomSensationInput("");
+    }
+  };
+
+  const removeCustomSensation = (item: string) => {
+    const newList = customSensations.filter(s => s !== item);
+    setCustomSensations(newList);
+    updateSession({ bodySensationsCustom: newList.join(', ') });
+  };
+
+  const addCustomRelease = () => {
+    if (customReleaseInput.trim()) {
+      const item = customReleaseInput.trim();
+      const newList = [...customReleases, item];
+      setCustomReleases(newList);
+      updateSession({ bodyReleasesCustom: newList.join(', ') });
+      setCustomReleaseInput("");
+    }
+  };
+
+  const removeCustomRelease = (item: string) => {
+    const newList = customReleases.filter(r => r !== item);
+    setCustomReleases(newList);
+    updateSession({ bodyReleasesCustom: newList.join(', ') });
+  };
+
+  const addCustomIdentity = () => {
+    if (customIdentityInput.trim()) {
+      const item = customIdentityInput.trim();
+      const newList = [...customIdentities, item];
+      setCustomIdentities(newList);
+      updateSession({ 
+        identityShiftsCustom: newList.join(', '),
+        identityShifts: [] // Clear preset selection when adding custom
+      });
+      setCustomIdentityInput("");
+    }
+  };
+
+  const removeCustomIdentity = (item: string) => {
+    const newList = customIdentities.filter(i => i !== item);
+    setCustomIdentities(newList);
+    updateSession({ identityShiftsCustom: newList.join(', ') });
   };
 
   // Build the original "need" statement (still lack-based)
   const buildOriginalNeed = () => {
-    const identities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
-    const problems = getAllSelections(sessionData.problemDisappears, sessionData.problemDisappearsCustom);
+    const identities = getAllSelections(sessionData.identityShifts, customIdentities);
+    const problems = getAllSelections(sessionData.problemDisappears, customProblems);
     
     const identity = identities.length > 0 ? identities[0].toLowerCase() : "my true self";
     const coreNeed = problems.length > 0 ? problems[0].toLowerCase() : sessionData.title.toLowerCase();
@@ -79,8 +184,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
 
   // Build clean manifestation statement - present-tense, regulation-focused
   const buildManifestationStatement = () => {
-    const releases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
-    const identities = getAllSelections(sessionData.identityShifts, sessionData.identityShiftsCustom);
+    const releases = getAllSelections(sessionData.bodyReleases, customReleases);
+    const identities = getAllSelections(sessionData.identityShifts, customIdentities);
     
     // Map body releases to regulated state adjectives
     const releaseToAdjective: Record<string, string> = {
@@ -179,7 +284,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
 
   // Simple anchor version for repetition
   const buildSimpleAnchor = () => {
-    const releases = getAllSelections(sessionData.bodyReleases, sessionData.bodyReleasesCustom);
+    const releases = getAllSelections(sessionData.bodyReleases, customReleases);
     
     const simpleWords: Record<string, string> = {
       "Shoulders drop": "relaxed",
@@ -250,7 +355,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
 
   // PROBLEM PHASE
   if (phase === "problem") {
-    const hasSelection = sessionData.problemDisappears.length > 0 || sessionData.problemDisappearsCustom.trim();
+    const hasSelection = sessionData.problemDisappears.length > 0 || customProblems.length > 0;
     
     return (
       <SessionLayout
@@ -268,7 +373,63 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             You're shifting from <span className="font-semibold text-foreground">wanting</span> to <span className="font-semibold text-foreground">needing</span> it. Select which struggles would end.
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
+          <div className="space-y-2">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Plus className="w-3 h-3" />
+              Add your own
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                value={customProblemInput}
+                onChange={(e) => setCustomProblemInput(e.target.value)}
+                placeholder="Type something specific to you..."
+                className="h-11 rounded-xl flex-1"
+                data-testid="input-problem-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && customProblemInput.trim()) {
+                    e.preventDefault();
+                    addCustomProblem();
+                  }
+                }}
+              />
+              <Button 
+                onClick={addCustomProblem} 
+                disabled={!customProblemInput.trim()}
+                data-testid="button-add-problem"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                Add
+              </Button>
+            </div>
+          </div>
+
+          {customProblems.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {customProblems.map((item) => (
+                <button
+                  key={item}
+                  onClick={() => removeCustomProblem(item)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-primary text-primary-foreground"
+                  data-testid={`button-custom-problem-${item.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  <Check className="w-3 h-3" />
+                  {item}
+                  <X className="w-3 h-3 ml-1" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 max-h-[200px] overflow-y-auto">
             {problemDisappearsOptions.map((option) => {
               const isSelected = sessionData.problemDisappears.includes(option);
               return (
@@ -295,33 +456,6 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             })}
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm font-medium flex items-center gap-2">
-              <Plus className="w-3 h-3" />
-              Add your own
-            </Label>
-            <div className="flex gap-2">
-              <Input
-                value={sessionData.problemDisappearsCustom}
-                onChange={(e) => updateSession({ problemDisappearsCustom: e.target.value })}
-                placeholder="Type something specific to you..."
-                className={`h-11 rounded-xl flex-1 ${sessionData.problemDisappearsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
-                data-testid="input-problem-custom"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (sessionData.problemDisappears.length > 0 || sessionData.problemDisappearsCustom.trim())) {
-                    e.preventDefault();
-                    setPhase("consequence");
-                  }
-                }}
-              />
-              {sessionData.problemDisappearsCustom.trim() && (
-                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
-                  <Check className="w-4 h-4 text-primary" />
-                </div>
-              )}
-            </div>
-          </div>
-
           <p className="text-center text-sm text-muted-foreground italic py-2" data-testid="text-problem-quote">
             "{quotes.problem}"
           </p>
@@ -342,7 +476,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
 
   // CONSEQUENCE PHASE
   if (phase === "consequence") {
-    const hasSelection = sessionData.consequenceIfNot.length > 0 || sessionData.consequenceIfNotCustom.trim();
+    const hasSelection = sessionData.consequenceIfNot.length > 0 || customConsequences.length > 0;
     
     return (
       <SessionLayout
@@ -370,7 +504,63 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             If this doesn't change in 6-12 months, what becomes harder?
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto">
+          <div className="space-y-2">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Plus className="w-3 h-3" />
+              Add your own
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                value={customConsequenceInput}
+                onChange={(e) => setCustomConsequenceInput(e.target.value)}
+                placeholder="Type something specific to you..."
+                className="h-11 rounded-xl flex-1"
+                data-testid="input-consequence-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && customConsequenceInput.trim()) {
+                    e.preventDefault();
+                    addCustomConsequence();
+                  }
+                }}
+              />
+              <Button 
+                onClick={addCustomConsequence} 
+                disabled={!customConsequenceInput.trim()}
+                data-testid="button-add-consequence"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                Add
+              </Button>
+            </div>
+          </div>
+
+          {customConsequences.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {customConsequences.map((item) => (
+                <button
+                  key={item}
+                  onClick={() => removeCustomConsequence(item)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-primary text-primary-foreground"
+                  data-testid={`button-custom-consequence-${item.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  <Check className="w-3 h-3" />
+                  {item}
+                  <X className="w-3 h-3 ml-1" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 max-h-[200px] overflow-y-auto">
             {consequenceOptions.map((option) => {
               const isSelected = sessionData.consequenceIfNot.includes(option);
               return (
@@ -397,33 +587,6 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             })}
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm font-medium flex items-center gap-2">
-              <Plus className="w-3 h-3" />
-              Add your own
-            </Label>
-            <div className="flex gap-2">
-              <Input
-                value={sessionData.consequenceIfNotCustom}
-                onChange={(e) => updateSession({ consequenceIfNotCustom: e.target.value })}
-                placeholder="Type something specific to you..."
-                className={`h-11 rounded-xl flex-1 ${sessionData.consequenceIfNotCustom.trim() ? "border-primary bg-primary/5" : ""}`}
-                data-testid="input-consequence-custom"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (sessionData.consequenceIfNot.length > 0 || sessionData.consequenceIfNotCustom.trim())) {
-                    e.preventDefault();
-                    setPhase("body");
-                  }
-                }}
-              />
-              {sessionData.consequenceIfNotCustom.trim() && (
-                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
-                  <Check className="w-4 h-4 text-primary" />
-                </div>
-              )}
-            </div>
-          </div>
-
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 text-center">
             <p className="text-base text-muted-foreground mb-1">Now your subconscious says:</p>
             <p className="text-xl font-semibold text-primary">"Oh. This matters."</p>
@@ -445,8 +608,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
 
   // BODY PHASE
   if (phase === "body") {
-    const hasSensations = sessionData.bodySensations.length > 0 || sessionData.bodySensationsCustom.trim();
-    const hasReleases = sessionData.bodyReleases.length > 0 || sessionData.bodyReleasesCustom.trim();
+    const hasSensations = sessionData.bodySensations.length > 0 || customSensations.length > 0;
+    const hasReleases = sessionData.bodyReleases.length > 0 || customReleases.length > 0;
     
     return (
       <SessionLayout
@@ -474,7 +637,55 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             <p className="text-sm font-medium">
               Where do you feel this lack in your body?
             </p>
-            <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
+            <div className="flex gap-2">
+              <Input
+                value={customSensationInput}
+                onChange={(e) => setCustomSensationInput(e.target.value)}
+                placeholder="Add your own sensation..."
+                className="h-10 rounded-xl text-sm flex-1"
+                data-testid="input-sensation-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && customSensationInput.trim()) {
+                    e.preventDefault();
+                    addCustomSensation();
+                  }
+                }}
+              />
+              <Button 
+                size="sm"
+                onClick={addCustomSensation} 
+                disabled={!customSensationInput.trim()}
+                data-testid="button-add-sensation"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                Add
+              </Button>
+            </div>
+            {customSensations.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {customSensations.map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => removeCustomSensation(item)}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-primary-foreground"
+                    data-testid={`button-custom-sensation-${item.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    <Check className="w-2.5 h-2.5" />
+                    {item}
+                    <X className="w-2.5 h-2.5 ml-1" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 max-h-[120px] overflow-y-auto">
               {bodySensations.map((sensation) => {
                 const isSelected = sessionData.bodySensations.includes(sensation);
                 return (
@@ -500,32 +711,61 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 );
               })}
             </div>
-            <div className="flex gap-2">
-              <Input
-                value={sessionData.bodySensationsCustom}
-                onChange={(e) => updateSession({ bodySensationsCustom: e.target.value })}
-                placeholder="Or type your own..."
-                className={`h-10 rounded-xl text-sm flex-1 ${sessionData.bodySensationsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
-                data-testid="input-sensation-custom"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && sessionData.bodySensationsCustom.trim()) {
-                    e.preventDefault();
-                  }
-                }}
-              />
-              {sessionData.bodySensationsCustom.trim() && (
-                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
-                  <Check className="w-4 h-4 text-primary" />
-                </div>
-              )}
-            </div>
           </div>
 
           <div className="space-y-3">
             <p className="text-sm font-medium">
               When this is resolved, what changes in your body?
             </p>
-            <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
+            <div className="flex gap-2">
+              <Input
+                value={customReleaseInput}
+                onChange={(e) => setCustomReleaseInput(e.target.value)}
+                placeholder="Add your own release..."
+                className="h-10 rounded-xl text-sm flex-1"
+                data-testid="input-release-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && customReleaseInput.trim()) {
+                    e.preventDefault();
+                    addCustomRelease();
+                  }
+                }}
+              />
+              <Button 
+                size="sm"
+                onClick={addCustomRelease} 
+                disabled={!customReleaseInput.trim()}
+                data-testid="button-add-release"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                Add
+              </Button>
+            </div>
+            {customReleases.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {customReleases.map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => removeCustomRelease(item)}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-primary-foreground"
+                    data-testid={`button-custom-release-${item.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    <Check className="w-2.5 h-2.5" />
+                    {item}
+                    <X className="w-2.5 h-2.5 ml-1" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 max-h-[120px] overflow-y-auto">
               {bodyReleases.map((release) => {
                 const isSelected = sessionData.bodyReleases.includes(release);
                 return (
@@ -551,29 +791,6 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 );
               })}
             </div>
-            <div className="flex gap-2">
-              <Input
-                value={sessionData.bodyReleasesCustom}
-                onChange={(e) => updateSession({ bodyReleasesCustom: e.target.value })}
-                placeholder="Or type your own..."
-                className={`h-10 rounded-xl text-sm flex-1 ${sessionData.bodyReleasesCustom.trim() ? "border-primary bg-primary/5" : ""}`}
-                data-testid="input-release-custom"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && sessionData.bodyReleasesCustom.trim()) {
-                    e.preventDefault();
-                    const hasSensations = sessionData.bodySensations.length > 0 || sessionData.bodySensationsCustom.trim();
-                    if (hasSensations) {
-                      setPhase("identity");
-                    }
-                  }
-                }}
-              />
-              {sessionData.bodyReleasesCustom.trim() && (
-                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
-                  <Check className="w-4 h-4 text-primary" />
-                </div>
-              )}
-            </div>
           </div>
 
           <Button
@@ -592,12 +809,12 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
 
   // IDENTITY PHASE - Single select for most important identity
   if (phase === "identity") {
-    const selectedIdentity = sessionData.identityShifts[0] || sessionData.identityShiftsCustom.trim();
-    const hasSelection = !!selectedIdentity;
+    const selectedIdentity = sessionData.identityShifts[0] || (customIdentities.length > 0 ? customIdentities[0] : "");
+    const hasSelection = sessionData.identityShifts.length > 0 || customIdentities.length > 0;
     
     // Get the primary sensation and release for the contrast view
-    const currentFeeling = sessionData.bodySensations[0] || sessionData.bodySensationsCustom.split(",")[0]?.trim() || "tension";
-    const desiredFeeling = sessionData.bodyReleases[0] || sessionData.bodyReleasesCustom.split(",")[0]?.trim() || "ease";
+    const currentFeeling = sessionData.bodySensations[0] || (customSensations.length > 0 ? customSensations[0] : "tension");
+    const desiredFeeling = sessionData.bodyReleases[0] || (customReleases.length > 0 ? customReleases[0] : "ease");
     
     // Single select handler - replaces instead of toggles
     const selectIdentity = (identity: string) => {
@@ -636,40 +853,56 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
             </Label>
             <div className="flex gap-2">
               <Input
-                value={sessionData.identityShiftsCustom}
-                onChange={(e) => {
-                  updateSession({ 
-                    identityShiftsCustom: e.target.value,
-                    identityShifts: [] // Clear preset selection when typing custom
-                  });
-                }}
+                value={customIdentityInput}
+                onChange={(e) => setCustomIdentityInput(e.target.value)}
                 placeholder="e.g., A confident leader, A peaceful soul..."
-                className={`h-11 rounded-xl flex-1 ${sessionData.identityShiftsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
+                className="h-11 rounded-xl flex-1"
                 data-testid="input-identity-custom"
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && sessionData.identityShiftsCustom.trim()) {
+                  if (e.key === 'Enter' && customIdentityInput.trim()) {
                     e.preventDefault();
-                    const manifestStatement = buildManifestationStatement();
-                    updateSession({ 
-                      needStatement: manifestStatement,
-                      needWant: "need",
-                      anchorPhrase: manifestStatement
-                    });
-                    setPhase("statement");
+                    addCustomIdentity();
                   }
                 }}
               />
-              {sessionData.identityShiftsCustom.trim() && (
-                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
-                  <Check className="w-4 h-4 text-primary" />
-                </div>
-              )}
+              <Button 
+                onClick={addCustomIdentity} 
+                disabled={!customIdentityInput.trim()}
+                data-testid="button-add-identity"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                Add
+              </Button>
             </div>
           </div>
 
-          <p className="text-sm text-muted-foreground text-center">or choose one below</p>
+          {customIdentities.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {customIdentities.map((item) => (
+                <button
+                  key={item}
+                  onClick={() => removeCustomIdentity(item)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-primary text-primary-foreground"
+                  data-testid={`button-custom-identity-${item.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  <Check className="w-3 h-3" />
+                  {item}
+                  <X className="w-3 h-3 ml-1" />
+                </button>
+              ))}
+            </div>
+          )}
 
-          <div className="grid grid-cols-2 gap-2.5 max-h-[180px] overflow-y-auto">
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-background px-3 text-muted-foreground">or choose one below</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 max-h-[160px] overflow-y-auto">
             {identityShifts.map((identity) => {
               const isSelected = sessionData.identityShifts[0] === identity;
               return (
@@ -703,13 +936,13 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 As a <span className="text-primary font-semibold">{selectedIdentity}</span>, you will also:
               </p>
               <div className="space-y-2" data-testid="list-secondary-benefits">
-                {sessionData.bodyReleases.slice(0, 2).map((release, i) => (
+                {[...sessionData.bodyReleases, ...customReleases].slice(0, 2).map((release, i) => (
                   <div key={i} className="flex items-center gap-2 text-sm">
                     <Check className="w-4 h-4 text-accent-foreground" />
                     <span>Feel {release.toLowerCase()}</span>
                   </div>
                 ))}
-                {sessionData.problemDisappears.slice(0, 2).map((problem, i) => (
+                {[...sessionData.problemDisappears, ...customProblems].slice(0, 2).map((problem, i) => (
                   <div key={`p-${i}`} className="flex items-center gap-2 text-sm">
                     <Check className="w-4 h-4 text-primary" />
                     <span>Release {problem.toLowerCase()}</span>
