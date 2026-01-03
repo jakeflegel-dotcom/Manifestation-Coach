@@ -42,20 +42,40 @@ export function StepPracticeSetup({ onBack, onNext, onExit }: StepPracticeSetupP
 
       <main className="flex-1 flex flex-col px-4 py-6">
         <div className="max-w-md mx-auto w-full space-y-6">
-          <div className="text-center space-y-2">
-            <p className="text-sm text-muted-foreground uppercase tracking-wide">
-              Your manifestation statement
-            </p>
-            <Card className="border-2 border-primary/30 bg-primary/5">
-              <CardContent className="p-6">
-                <p 
-                  className="text-xl md:text-2xl font-semibold leading-relaxed"
-                  data-testid="text-manifestation-preview"
-                >
-                  "{sessionData.manifestationStatement || sessionData.anchorPhrase || sessionData.title}"
+          <div className="space-y-4">
+            <div className="text-center space-y-2">
+              <p className="text-sm text-muted-foreground uppercase tracking-wide">
+                Your manifestation
+              </p>
+              <Card className="border-2 border-primary/30 bg-primary/5">
+                <CardContent className="p-5">
+                  <p 
+                    className="text-lg md:text-xl font-semibold leading-relaxed"
+                    data-testid="text-manifestation-preview"
+                  >
+                    "{sessionData.manifestationStatement || sessionData.title}"
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {sessionData.anchorPhrase && (
+              <div className="text-center space-y-2">
+                <p className="text-sm text-muted-foreground uppercase tracking-wide">
+                  I am this now
                 </p>
-              </CardContent>
-            </Card>
+                <Card className="border-2 border-accent/30 bg-accent/5">
+                  <CardContent className="p-5">
+                    <p 
+                      className="text-lg md:text-xl font-semibold leading-relaxed"
+                      data-testid="text-anchor-preview"
+                    >
+                      "{sessionData.anchorPhrase}"
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
 
           <div className="space-y-4 pt-4">
