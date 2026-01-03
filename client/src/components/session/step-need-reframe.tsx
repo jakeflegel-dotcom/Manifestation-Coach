@@ -606,9 +606,8 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     );
   }
 
-  // BODY PHASE
+  // BODY PHASE - Simplified to focus on what you truly want
   if (phase === "body") {
-    const hasSensations = sessionData.bodySensations.length > 0 || customSensations.length > 0;
     const hasReleases = sessionData.bodyReleases.length > 0 || customReleases.length > 0;
     
     return (
@@ -616,112 +615,24 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
         currentStep={2}
         totalSteps={8}
         title="Body Connection"
-        prompt="This is where the want becomes a need."
+        prompt="Feel what you truly want in your body."
         onBack={() => setPhase("consequence")}
         onNext={onNext}
         onExit={onExit}
         hideNext={true}
       >
-        <div className="space-y-5">
-          <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
-            <div className="flex items-center gap-2 mb-2">
-              <Heart className="w-4 h-4 text-accent-foreground" />
-              <p className="text-sm font-medium">Critical Step</p>
-            </div>
-            <p className="text-xs text-muted-foreground italic" data-testid="text-body-quote">
-              "{quotes.body}"
-            </p>
+        <div className="space-y-6">
+          <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 text-center">
+            <p className="text-sm text-muted-foreground mb-2">When this manifests...</p>
+            <p className="text-lg font-medium text-foreground">How does your body feel?</p>
           </div>
 
           <div className="space-y-3">
-            <p className="text-sm font-medium">
-              Where do you feel this lack in your body?
-            </p>
-            <div className="flex gap-2">
-              <Input
-                value={customSensationInput}
-                onChange={(e) => setCustomSensationInput(e.target.value)}
-                placeholder="Add your own sensation..."
-                className="h-10 rounded-xl text-sm flex-1"
-                data-testid="input-sensation-custom"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && customSensationInput.trim()) {
-                    e.preventDefault();
-                    addCustomSensation();
-                  }
-                }}
-              />
-              <Button 
-                size="sm"
-                onClick={addCustomSensation} 
-                disabled={!customSensationInput.trim()}
-                data-testid="button-add-sensation"
-              >
-                <Plus className="w-4 h-4 mr-1" />
-                Add
-              </Button>
-            </div>
-            {customSensations.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {customSensations.map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => removeCustomSensation(item)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-primary-foreground"
-                    data-testid={`button-custom-sensation-${item.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    <Check className="w-2.5 h-2.5" />
-                    {item}
-                    <X className="w-2.5 h-2.5 ml-1" />
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 max-h-[120px] overflow-y-auto">
-              {bodySensations.map((sensation) => {
-                const isSelected = sessionData.bodySensations.includes(sensation);
-                return (
-                  <button
-                    key={sensation}
-                    onClick={() => toggleArrayItem("bodySensations", sensation)}
-                    className={`p-3 rounded-xl text-xs text-left transition-all duration-200 flex items-center gap-2 border ${
-                      isSelected
-                        ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
-                        : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
-                    }`}
-                    data-testid={`button-sensation-${sensation.replace(/\s+/g, '-').toLowerCase()}`}
-                  >
-                    <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 transition-all ${
-                      isSelected 
-                        ? "bg-primary-foreground/20" 
-                        : "bg-muted border border-border"
-                    }`}>
-                      {isSelected && <Check className="w-2.5 h-2.5" />}
-                    </div>
-                    <span className="font-medium">{sensation}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <p className="text-sm font-medium">
-              When this is resolved, what changes in your body?
-            </p>
             <div className="flex gap-2">
               <Input
                 value={customReleaseInput}
                 onChange={(e) => setCustomReleaseInput(e.target.value)}
-                placeholder="Add your own release..."
+                placeholder="Add your own feeling..."
                 className="h-10 rounded-xl text-sm flex-1"
                 data-testid="input-release-custom"
                 onKeyDown={(e) => {
@@ -765,14 +676,14 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 <span className="bg-background px-3 text-muted-foreground">or choose from these</span>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 max-h-[120px] overflow-y-auto">
+            <div className="grid grid-cols-2 gap-2">
               {bodyReleases.map((release) => {
                 const isSelected = sessionData.bodyReleases.includes(release);
                 return (
                   <button
                     key={release}
                     onClick={() => toggleArrayItem("bodyReleases", release)}
-                    className={`p-3 rounded-xl text-xs text-left transition-all duration-200 flex items-center gap-2 border ${
+                    className={`p-3 rounded-xl text-sm text-left transition-all duration-200 flex items-center gap-2 border ${
                       isSelected
                         ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25 ring-2 ring-primary/30"
                         : "bg-card text-foreground border-border hover:border-primary/40 hover:bg-primary/5"
@@ -796,7 +707,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
           <Button
             className="w-full h-14 rounded-2xl text-lg gap-2"
             onClick={() => setPhase("identity")}
-            disabled={!hasSensations || !hasReleases}
+            disabled={!hasReleases}
             data-testid="button-next-identity"
           >
             Continue

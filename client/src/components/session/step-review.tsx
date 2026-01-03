@@ -8,7 +8,6 @@ import {
   Target,
   AlertCircle,
   Heart,
-  Zap,
   User,
   ImageIcon,
   MessageCircle
@@ -138,16 +137,8 @@ export function StepReview({ onNext, onExit }: StepReviewProps) {
                 />
                 
                 <RoadmapSection
-                  icon={Zap}
-                  label="Where do you feel tension in your body?"
-                  items={sessionData.bodySensations || []}
-                  customItems={sessionData.bodySensationsCustom}
-                  testId="list-body-sensations"
-                />
-                
-                <RoadmapSection
                   icon={Heart}
-                  label="What releases when this manifests?"
+                  label="How your body feels when this manifests"
                   items={sessionData.bodyReleases || []}
                   customItems={sessionData.bodyReleasesCustom}
                   testId="list-body-releases"
