@@ -187,7 +187,8 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
         onNext={handleCustomConfirm}
         onExit={onExit}
         nextDisabled={!customStatement.trim()}
-        hideNext={true}
+        hideNext={false}
+        nextLabel="This is My Truth"
       >
         <div className="space-y-6">
           <div className="p-4 border border-border rounded-xl bg-card/50">
@@ -205,17 +206,8 @@ export function StepStatement({ onBack, onNext, onExit }: StepStatementProps) {
             placeholder="I am grateful that..."
             className="min-h-[120px] text-lg"
             data-testid="input-custom-statement"
+            autoFocus
           />
-          
-          <Button
-            onClick={handleCustomConfirm}
-            disabled={!customStatement.trim()}
-            className="w-full py-6"
-            size="lg"
-            data-testid="button-confirm-custom"
-          >
-            This is My Truth
-          </Button>
         </div>
       </SessionLayout>
     );

@@ -62,32 +62,38 @@ export function StepFeeling({ onBack, onNext, onExit }: StepFeelingProps) {
               <PenLine className="w-4 h-4 text-primary" />
               <span className="font-medium text-sm">Add Your Own Feeling</span>
             </div>
-            <Input
-              value={customFeeling}
-              onChange={(e) => setCustomFeeling(e.target.value)}
-              placeholder="e.g., Triumphant, Liberated, Blissful..."
-              className="text-base"
-              data-testid="input-custom-feeling"
-              onKeyDown={(e) => e.key === 'Enter' && addCustomFeeling()}
-            />
             <div className="flex gap-2">
+              <Input
+                value={customFeeling}
+                onChange={(e) => setCustomFeeling(e.target.value)}
+                placeholder="e.g., Triumphant, Liberated..."
+                className="text-base flex-1"
+                data-testid="input-custom-feeling"
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomFeeling();
+                  }
+                }}
+              />
               <Button 
                 onClick={addCustomFeeling} 
                 disabled={!customFeeling.trim()}
-                size="sm"
                 data-testid="button-add-custom-feeling"
               >
-                <Plus className="w-3 h-3 mr-1" />
+                <Plus className="w-4 h-4 mr-1" />
                 Add
               </Button>
-              <Button 
-                onClick={() => setShowCustomInput(false)} 
-                variant="ghost" 
-                size="sm"
-              >
-                Cancel
-              </Button>
             </div>
+            <Button 
+              onClick={() => setShowCustomInput(false)} 
+              variant="ghost" 
+              size="sm"
+              className="w-full"
+            >
+              Cancel
+            </Button>
           </div>
         ) : (
           <button
