@@ -193,24 +193,6 @@ export default function Home({ onStartSession, onRepeatSession }: HomeProps) {
             </div>
           )}
 
-          {savedManifestations.length === 0 && !libraryLoading && (
-            <Card className="border-dashed border-2">
-              <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 flex items-center justify-center">
-                  <BookMarked className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">Build Your Library</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Complete your first session and save it for repeated practice.
-                </p>
-                <Button onClick={() => onStartSession()} data-testid="button-create-first">
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  Start First Session
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-
           {sessionHistory && sessionHistory.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
