@@ -303,7 +303,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     return (
       <SessionLayout
         currentStep={2}
-        totalSteps={8}
+        totalSteps={7}
         title="Want or Need?"
         prompt="Let's discover if this is actually a deeper need."
         onBack={onBack}
@@ -360,7 +360,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     return (
       <SessionLayout
         currentStep={2}
-        totalSteps={8}
+        totalSteps={7}
         title="The Switch"
         prompt={`If "${sessionData.title}" were already true, what problems would stop happening?`}
         onBack={() => setPhase("intro")}
@@ -481,7 +481,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     return (
       <SessionLayout
         currentStep={2}
-        totalSteps={8}
+        totalSteps={7}
         title="Honest Awareness"
         prompt="Not fear. Just truth about the trajectory."
         onBack={() => setPhase("problem")}
@@ -613,7 +613,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     return (
       <SessionLayout
         currentStep={2}
-        totalSteps={8}
+        totalSteps={7}
         title="Body Connection"
         prompt="Feel what you truly want in your body."
         onBack={() => setPhase("consequence")}
@@ -735,7 +735,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
     return (
       <SessionLayout
         currentStep={2}
-        totalSteps={8}
+        totalSteps={7}
         title="The Shift"
         prompt={`When "${sessionData.title}" is yours, who do you become?`}
         onBack={() => setPhase("body")}
@@ -900,7 +900,7 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
   return (
     <SessionLayout
       currentStep={2}
-      totalSteps={8}
+      totalSteps={7}
       title="Your Manifestation"
       prompt="State it as already true."
       onBack={() => setPhase("identity")}

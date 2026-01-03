@@ -227,7 +227,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
   };
 
   const selectIdea = (idea: string) => {
-    updateSession({ title: idea });
+    updateSession({ title: idea, manifestationStatement: idea });
   };
 
   const generateNewIdeas = () => {
@@ -243,7 +243,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
     return (
       <SessionLayout
         currentStep={1}
-        totalSteps={8}
+        totalSteps={7}
         title="Intention"
         prompt="What area of your life do you want to transform?"
         onNext={onNext}
@@ -296,7 +296,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
     return (
       <SessionLayout
         currentStep={1}
-        totalSteps={8}
+        totalSteps={7}
         title="Intention"
         prompt="Describe what you want to manifest"
         onNext={onNext}
@@ -321,9 +321,9 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
             </Label>
             <Input
               id="title"
-              placeholder="E.g., Financial freedom, Perfect health..."
+              placeholder="E.g., I naturally attract wealth..."
               value={sessionData.title}
-              onChange={(e) => updateSession({ title: e.target.value })}
+              onChange={(e) => updateSession({ title: e.target.value, manifestationStatement: e.target.value })}
               className="h-14 rounded-xl text-base"
               autoFocus
               data-testid="input-title"
@@ -402,7 +402,7 @@ export function StepIntention({ onNext, onExit }: StepIntentionProps) {
   return (
     <SessionLayout
       currentStep={1}
-      totalSteps={8}
+      totalSteps={7}
       title="Intention"
       prompt={`Choose a ${selectedCategory} manifestation`}
       onNext={onNext}

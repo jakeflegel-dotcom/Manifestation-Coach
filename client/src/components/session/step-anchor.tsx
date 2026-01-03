@@ -25,8 +25,8 @@ export function StepAnchor({ onBack, onNext, onExit, isPracticeMode = false }: S
   const [visualizeDuration, setVisualizeDuration] = useState<number>(isPracticeMode ? sessionData.timerDuration : 30);
   const [timeRemaining, setTimeRemaining] = useState<number>(isPracticeMode ? sessionData.timerDuration : 30);
   
-  const currentStep = sessionMode === 'review' ? 3 : 6;
-  const totalSteps = sessionMode === 'review' ? 4 : 8;
+  const currentStep = sessionMode === 'review' ? 3 : 5;
+  const totalSteps = sessionMode === 'review' ? 4 : 7;
   const [currentRound, setCurrentRound] = useState(1);
   const [hasSaidPhrase, setHasSaidPhrase] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);

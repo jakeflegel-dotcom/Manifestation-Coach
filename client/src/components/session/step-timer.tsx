@@ -90,8 +90,8 @@ export function StepTimer({ onBack, onNext, onExit }: StepTimerProps) {
 
   return (
     <SessionLayout
-      currentStep={7}
-      totalSteps={8}
+      currentStep={6}
+      totalSteps={7}
       title="Charge & Hold"
       prompt="Hold the feeling of it being done. Let the emotion fill your body."
       onBack={onBack}
