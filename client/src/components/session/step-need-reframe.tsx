@@ -300,13 +300,26 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <Plus className="w-3 h-3" />
               Add your own
             </Label>
-            <Input
-              value={sessionData.problemDisappearsCustom}
-              onChange={(e) => updateSession({ problemDisappearsCustom: e.target.value })}
-              placeholder="Type something specific to you..."
-              className="h-11 rounded-xl"
-              data-testid="input-problem-custom"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={sessionData.problemDisappearsCustom}
+                onChange={(e) => updateSession({ problemDisappearsCustom: e.target.value })}
+                placeholder="Type something specific to you..."
+                className={`h-11 rounded-xl flex-1 ${sessionData.problemDisappearsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
+                data-testid="input-problem-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (sessionData.problemDisappears.length > 0 || sessionData.problemDisappearsCustom.trim())) {
+                    e.preventDefault();
+                    setPhase("consequence");
+                  }
+                }}
+              />
+              {sessionData.problemDisappearsCustom.trim() && (
+                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
+                  <Check className="w-4 h-4 text-primary" />
+                </div>
+              )}
+            </div>
           </div>
 
           <p className="text-center text-sm text-muted-foreground italic py-2" data-testid="text-problem-quote">
@@ -389,13 +402,26 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
               <Plus className="w-3 h-3" />
               Add your own
             </Label>
-            <Input
-              value={sessionData.consequenceIfNotCustom}
-              onChange={(e) => updateSession({ consequenceIfNotCustom: e.target.value })}
-              placeholder="Type something specific to you..."
-              className="h-11 rounded-xl"
-              data-testid="input-consequence-custom"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={sessionData.consequenceIfNotCustom}
+                onChange={(e) => updateSession({ consequenceIfNotCustom: e.target.value })}
+                placeholder="Type something specific to you..."
+                className={`h-11 rounded-xl flex-1 ${sessionData.consequenceIfNotCustom.trim() ? "border-primary bg-primary/5" : ""}`}
+                data-testid="input-consequence-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (sessionData.consequenceIfNot.length > 0 || sessionData.consequenceIfNotCustom.trim())) {
+                    e.preventDefault();
+                    setPhase("body");
+                  }
+                }}
+              />
+              {sessionData.consequenceIfNotCustom.trim() && (
+                <div className="flex items-center px-3 bg-primary/10 rounded-xl">
+                  <Check className="w-4 h-4 text-primary" />
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 text-center">
