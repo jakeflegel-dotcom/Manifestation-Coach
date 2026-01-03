@@ -507,6 +507,11 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 placeholder="Or type your own..."
                 className={`h-10 rounded-xl text-sm flex-1 ${sessionData.bodySensationsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
                 data-testid="input-sensation-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && sessionData.bodySensationsCustom.trim()) {
+                    e.preventDefault();
+                  }
+                }}
               />
               {sessionData.bodySensationsCustom.trim() && (
                 <div className="flex items-center px-3 bg-primary/10 rounded-xl">
@@ -553,6 +558,15 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 placeholder="Or type your own..."
                 className={`h-10 rounded-xl text-sm flex-1 ${sessionData.bodyReleasesCustom.trim() ? "border-primary bg-primary/5" : ""}`}
                 data-testid="input-release-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && sessionData.bodyReleasesCustom.trim()) {
+                    e.preventDefault();
+                    const hasSensations = sessionData.bodySensations.length > 0 || sessionData.bodySensationsCustom.trim();
+                    if (hasSensations) {
+                      setPhase("identity");
+                    }
+                  }
+                }}
               />
               {sessionData.bodyReleasesCustom.trim() && (
                 <div className="flex items-center px-3 bg-primary/10 rounded-xl">
@@ -632,6 +646,18 @@ export function StepNeedReframe({ onBack, onNext, onExit }: StepNeedReframeProps
                 placeholder="e.g., A confident leader, A peaceful soul..."
                 className={`h-11 rounded-xl flex-1 ${sessionData.identityShiftsCustom.trim() ? "border-primary bg-primary/5" : ""}`}
                 data-testid="input-identity-custom"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && sessionData.identityShiftsCustom.trim()) {
+                    e.preventDefault();
+                    const manifestStatement = buildManifestationStatement();
+                    updateSession({ 
+                      needStatement: manifestStatement,
+                      needWant: "need",
+                      anchorPhrase: manifestStatement
+                    });
+                    setPhase("statement");
+                  }
+                }}
               />
               {sessionData.identityShiftsCustom.trim() && (
                 <div className="flex items-center px-3 bg-primary/10 rounded-xl">
